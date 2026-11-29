@@ -10,7 +10,7 @@
 - **Grid:** the assets of the chosen group as tiles with thumbnail, name and kind. Above it: a slider for the tile size, a button that switches to a list (one row per asset, with its size) and back, and the sort order. Recent puts the asset a scan found last first, and among assets found together the newest file, Name sorts by name with numbers in number order (`metal_2` before `metal_10`), Size puts the largest first.
 - **Details:** the selected asset: preview, name with its star, type, size, date and path, its tags, then Copy path and Show in Explorer.
 
-The gear in the title bar opens **Settings**, a sheet from the right. It lists the library folders with their asset counts. Add folder opens the system's folder dialog, adds the folder and scans. Rescan all scans every folder, as `uv run capsa scan` does. While a scan runs, a blue line travels along the bottom of the title bar. `Esc` closes the sheet.
+The gear in the title bar opens **Settings**, a sheet from the right. It lists the library folders with their asset counts. Add folder opens the system's folder dialog, adds the folder and scans. Rescan all scans every folder, as `uv run capsa scan` does. Capsa also does this once on every start, after the grid has appeared from the index, so files added, changed or deleted since last time show up without a click. If a scan fails, a short message says so. While a scan runs, a blue line travels along the bottom of the title bar. `Esc` closes the sheet.
 
 Typing in the search box narrows the grid and the counts. `Ctrl K` jumps to the search box. Clicking a tile selects it; the selection is the blue bar above it. The star on a tile (shown on hover) or `F` adds the asset to Favourites. `+ tag` or `T` adds a tag; clicking a tag removes it.
 
@@ -33,7 +33,7 @@ The window is a small web page shown by Windows' own browser engine, WebView2, t
 |---|---|
 | `app.js` | The sidebar, the grid, sorting, the shortcuts. Keeps the assets of the last search. |
 | `details.js` | The details panel and its tags. |
-| `sheet.js` | The settings sheet. After a rescan it sends a `rescanned` event, and `app.js` searches again. |
+| `sheet.js` | The settings sheet, and `rescan`, which `app.js` also calls once on start. After a rescan it sends a `rescanned` event, and `app.js` searches again. |
 | `frame.js` | Moving the window by its title bar and resizing it by its edges. |
 | `ui.js` | Pieces the others share: buttons, icons, sizes, the toast, the right-click menu, Copy path, Show in Explorer. |
 
@@ -53,7 +53,7 @@ These calls do not go over the network. pywebview does start a small web server 
 
 `Api` has twenty-two methods: `search`, `thumbnail`, `show_in_explorer`, `set_favourite`, `add_tag`, `remove_tag`, `collections`, `create_collection`, `delete_collection`, `add_to_collection`, `remove_from_collection`, `folders`, `add_folder`, `rescan`, `minimize`, `toggle_maximize`, `view`, `save_view`, `native_frame`, `begin_drag`, `resize` and `close`.
 
-pywebview runs every call in a thread of its own. A scan can take a while, and the window stays usable meanwhile: the page only waits for the answer of `rescan` to hide the scan line and fetch the assets again. Thumbnails that are still loading wait until the scan ends: both make thumbnails, and two threads writing the same file at once would clash. A lock (`threading.Lock`) lets one in at a time.
+pywebview runs every call in a thread of its own. A scan can take a while, and the window stays usable meanwhile: the page only waits for the answer of `rescan` to hide the scan line and fetch the assets again. Thumbnails that are still loading, including those of the first grid, wait until the scan ends: both make thumbnails, and two threads writing the same file at once would clash. A lock (`threading.Lock`) lets one in at a time.
 
 The sidebar needs no method of its own. `search("")` already gives every asset with its kind, and `app.js` sorts them into groups and counts them.
 

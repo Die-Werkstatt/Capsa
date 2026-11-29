@@ -154,6 +154,18 @@ One entry per non-obvious choice. Newest at the bottom.
 **Alternatives:** IntersectionObserver with JavaScript-driven classes: more code and main-thread work for the same effect. Keeping the 3D box: the lag the Kompass demo had.
 **Trade-off:** Browsers without scroll-driven animations (Firefox at the time of writing) show the finished page without the scroll effects. `prefers-reduced-motion` shows the same still page everywhere.
 
+## 2026-11-29: A .tx made from an .exr or .hdr can be an HDRI
+**Decision:** A file ending `.exr.tx` or `.hdr.tx` is an HDRI when it is exactly 2:1, like a lone `.exr`, and its thumbnail is converted from linear to sRGB. Any other `.tx` stays a texture. `thumbnails.source_suffix` reads the ending before `.tx`.
+**Why:** Sandro's `hdri_ext_spreeBank_Raw_ACEScg.exr.tx` (4096 x 2048, float) was listed under Textures with a too-dark thumbnail. maketx and Houdini keep the source's ending in the name.
+**Alternatives:** Every 2:1 `.tx` is an HDRI: a 2:1 colour map converted for a renderer would be one too. Read the pixel type from the header: a float texture that is no HDRI would be converted as light.
+**Trade-off:** A `.tx` renamed without its source ending, such as `sky.tx`, stays a texture.
+
+## 2026-11-29: The index is refreshed on every start
+**Decision:** After the first search on start, the window runs the same rescan as the Rescan all button. No file watcher, no new dependency.
+**Why:** Issue #18 recommends it, and Sandro's library of 516 files walks in 0.02 s (#11). The grid shows from the index first, so nothing waits for the scan. A failed scan shows one line and leaves the buttons usable.
+**Alternatives:** watchdog 7.1: one inotify watch per directory on Linux, directory delete events reported as file events on Windows, no events on network mounts. A second scan path for start: the button's path already does it.
+**Trade-off:** Changes made while the window is open show after the next start or a manual Rescan all. Thumbnails of the first grid wait for the scan, because both make thumbnails under one lock. If a start scan gets slow on a large library, watchdog is the next question.
+
 ## 2026-11-29: The view is kept in `view.json` in the data folder
 **Decision:** The sort order, tile size and grid or list are saved by `Api.save_view` in `view.json` in the data folder and read by `Api.view` at start (#64). Both check the values and fall back to the defaults. The file is written to `view.tmp` and then renamed. The selected group and the search text are not saved.
 **Why:** `open_window` starts pywebview with its default `private_mode=True`, which stores nothing between sessions (https://pywebview.flowrl.com/api/, `webview.start`), so `localStorage` would be empty at every start. The data folder already holds Capsa's other files.
