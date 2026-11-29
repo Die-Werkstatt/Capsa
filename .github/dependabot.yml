@@ -23,3 +23,7 @@ updates:
       day: sunday
     labels: ['type:chore', 'area:build']
     open-pull-requests-limit: 3
+    ignore:
+      # aislop runs one exact ruff (pinned in aislop.yml and pyproject.toml) and skips its
+      # Python checks under any other. Move ruff with aislop, by hand.
+      - dependency-name: ruff
