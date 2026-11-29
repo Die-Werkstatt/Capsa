@@ -67,6 +67,10 @@ Show in Explorer asks Python, because a page cannot start programs. On Windows `
 
 The page draws the tiles first, then asks for one thumbnail after the other with `window.pywebview.api.thumbnail(cover)`. Python makes the thumbnail if the cache does not have it yet, and sends it back as a **data URL**: the JPEG written out as text. The grid appears at once and fills in.
 
+## Fonts
+
+The page brings its own fonts: `style.css` names three files in `web/fonts/` with `@font-face`, and the window loads them like any other file. Without them, a machine that has no IBM Plex installed would show Segoe UI on Windows and something else on Linux.
+
 ## The title bar and the edges
 
 The window is **frameless**: Windows draws no title bar and no border, Capsa draws its own title bar. Dragging its empty part moves the window. That part is a `div` with the class `drag`. It lies behind the search box and buttons, so clicking those does not move the window. `frame.js` also puts eight invisible handles on the page for resizing: a strip 5 px wide along each edge and a 12 px square in each corner, each with the matching resize cursor.
@@ -96,6 +100,5 @@ Both ways, Python stops the window at 720 by 480 px, and a maximised window hide
 
 - The scan line shows that a scan runs, not how far it is.
 - Sort, tile size and list or grid are forgotten when the window closes.
-- The font is a placeholder: IBM Plex if installed, otherwise Segoe UI (#12).
 - Maximise is tracked by the button alone: double-clicking the title bar or snapping the window does not update it.
 - On Linux the window moves and resizes step by step and does not snap.

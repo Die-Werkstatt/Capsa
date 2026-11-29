@@ -55,4 +55,4 @@ The lids stay blue on light backgrounds too.
 
 ## Type
 
-For headings and UI around the logo (provisional): Michroma for headings, Inter for body, JetBrains Mono for labels and data. The logo itself is drawn, not set in a font.
+Barlow (500, 600) in caps for headings and labels: Die Werkstatt's house type, shared with Kompass. IBM Plex Sans (300, 400) for text and IBM Plex Mono (400) for data: what the Capsa window uses. All three are under the SIL Open Font License 1.1. The logo itself is drawn, not set in a font.
