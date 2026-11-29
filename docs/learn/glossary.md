@@ -32,6 +32,8 @@ Every technical term used in Capsa, in plain language. Alphabetical.
 
 **Enum:** a fixed list of allowed values with names. `Kind` is one: USD, texture, HDRI and so on. A typo such as `Kind.TEXTRUE` fails at once, where a misspelt word in quotes would pass unnoticed.
 
+**@font-face:** a CSS rule that names a font file for the page to load, so text looks the same whether or not the font is installed on the machine.
+
 **Frameless window:** a window without the system's title bar. Capsa draws its own, with the search box and the minimise, maximise and close buttons.
 
 **Full-text search (FTS5):** a search that looks up words in a prepared list, like the index at the back of a book, and does not read every row.
