@@ -12,7 +12,8 @@ def write_image(path: Path, width: int, height: int, channels: int, value: float
     pixels = np.full((height, width, channels), value, dtype=np.float32)
     image = oiio.ImageBuf(oiio.ImageSpec(width, height, channels, "float"))
     image.set_pixels(oiio.ROI(0, width, 0, height), pixels)
-    assert image.write(str(path)), image.geterror()
+    # A .tx is a TIFF inside; OpenImageIO picks the writer by the ending.
+    assert image.write(str(path), fileformat="tiff" if path.suffix == ".tx" else ""), image.geterror()
     return path
 
 
@@ -53,6 +54,11 @@ def test_png_colours_are_kept(library, cache):
 def test_exr_is_converted_for_the_screen(library, cache):
     # 0.18 is mid grey as light; on a screen that is about 118 of 255, not 46.
     source = write_image(library / "sky.exr", 64, 32, 3, 0.18)
+    assert abs(int(read_pixels(make_thumbnail(source, cache))[16, 32, 0]) - 118) <= 3
+
+
+def test_tx_of_an_exr_is_converted_for_the_screen(library, cache):
+    source = write_image(library / "sky.exr.tx", 64, 32, 3, 0.18)
     assert abs(int(read_pixels(make_thumbnail(source, cache))[16, 32, 0]) - 118) <= 3
 
 

@@ -42,6 +42,8 @@ An `.exr` on its own can be an HDRI or a render. Its name does not say which, it
 
 A header OpenImageIO cannot read keeps the old rule: HDRI.
 
+A `.tx` is a copy made for renderers (by `maketx` or Houdini), named after its source: `spreeBank.exr.tx`. One made from an `.exr` or `.hdr` follows the same 2:1 rule. Any other `.tx` stays a texture.
+
 This is the one place grouping reads a file. The scanner only looks at names and sizes; grouping is where the shape decides.
 
 ## What it does not do yet

@@ -15,7 +15,7 @@ It is the first part of Capsa that opens your files. It only reads them. The one
 3. Shrink it so the longer side is 512 pixels. A smaller image keeps its size.
 4. If it has alpha, lay it over a grey checker, the way Photoshop or Nuke show transparency. A signature saved as black strokes on a transparent background is black in every pixel; only the alpha says where the strokes are. Without the checker its thumbnail is all black.
 5. Keep the first three channels: red, green, blue. A map with one channel, like roughness, is repeated three times and stays grey.
-6. If the file is an `.exr` or `.hdr`, convert it from linear to sRGB.
+6. If the file is an `.exr` or `.hdr`, or a `.tx` made from one (`sky.exr.tx`), convert it from linear to sRGB.
 7. Save it as a JPEG.
 
 ## Why `.exr` and `.hdr` need converting
