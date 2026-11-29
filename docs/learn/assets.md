@@ -13,7 +13,7 @@ It is like the difference between a folder of frames and one image sequence: sam
 Capsa looks at one folder at a time.
 
 **1. A folder with a texture set is one material.**
-A texture set is two or more different maps side by side. Capsa recognises a map by a word in its file name: `Color`, `Roughness`, `NormalGL`, `Displacement`, `Gloss`, `Mask`, `diff`, `rough`, `nor` and so on. The full list is `MAP_WORDS` at the top of the file.
+A texture set is two or more different maps side by side. Capsa recognises a map by a word in its file name: `Color`, `Roughness`, `NormalGL`, `Displacement`, `Gloss`, `Mask`, `Bump`, `diff`, `rough`, `nor` and so on. The full list is `MAP_WORDS` at the top of the file.
 
 If a folder has a set, everything directly in that folder belongs to the material: the maps, the `.usdc`, the `.mtlx`, the `.rat` copies. The material is named after the folder.
 
@@ -32,7 +32,7 @@ Houdini writes `goegap_4k.exr.rat` beside `goegap_4k.exr`. That is the same pict
 
 Every asset can have a **cover**, the picture shown on its tile.
 
-- Material: the picture in the folder that is not a map, such as the `Metal053B.png` preview that ambientCG ships. If there is none, the colour map.
+- Material: the picture in the folder that is not a map, such as the `Metal053B.png` preview that ambientCG ships. If there is none, the colour map. A set without colour, like window stains made of gloss and roughness, shows its first map.
 - A texture or HDRI: the file itself.
 - A model, or a lone `.rat`: none yet.
 

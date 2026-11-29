@@ -13,6 +13,7 @@ COLOR_WORDS = {"color", "basecolor", "albedo", "diffuse", "diff", "col"}
 MAP_WORDS = COLOR_WORDS | {
     "roughness",
     "gloss",
+    "glossy",
     "glossiness",
     "mask",
     "rough",
@@ -25,6 +26,8 @@ MAP_WORDS = COLOR_WORDS | {
     "displacement",
     "disp",
     "height",
+    "bump",
+    "cavity",
     "ambientocclusion",
     "ao",
     "opacity",
@@ -86,7 +89,8 @@ def material(folder: Path, records: list[FileRecord]) -> Asset:
     # A picture that is no map is the preview the download came with.
     previews = [r for r in images if map_word(r) is None]
     colors = [r for r in images if map_word(r) in COLOR_WORDS]
-    candidates = previews or colors
+    # A set without colour, like stains as gloss and roughness, shows a map.
+    candidates = previews or colors or images
     cover = candidates[0].path if candidates else None
     return Asset(folder.name, Kind.MATERIAL, folder, cover, tuple(records))
 
