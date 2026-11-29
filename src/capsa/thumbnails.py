@@ -13,12 +13,23 @@ import OpenImageIO as oiio
 SIZE = 512  # longest side in pixels; a catalogue tile on a 4k screen is smaller
 LINEAR_SUFFIXES = {".exr", ".hdr"}  # stored as light values, not as screen colours
 # Raise it when thumbnails come out differently: every old cache name stops matching.
-VERSION = 2
+VERSION = 3
 # Two greys behind a transparent image: black ink and white ink both show.
 CHECKER_SQUARE = 16
 CHECKER_GREYS = (0.4, 0.6)
 
 log = logging.getLogger(__name__)
+
+
+def source_suffix(path: Path) -> str:
+    """The ending of the image a file holds: ".exr" for "sky.exr.tx".
+
+    maketx and Houdini name a .tx after the file it was made from.
+    """
+    suffixes = [suffix.lower() for suffix in path.suffixes]
+    if len(suffixes) >= 2 and suffixes[-1] == ".tx":
+        return suffixes[-2]
+    return suffixes[-1] if suffixes else ""
 
 
 def thumbnail_path(source: Path, cache: Path) -> Path:
@@ -64,7 +75,7 @@ def make_thumbnail(source: Path, cache: Path) -> Path | None:
     # One channel is a grey map: repeat it. Otherwise the first three are the colour.
     order = (0, 1, 2) if spec.nchannels >= 3 else (0, 0, 0)
     small = oiio.ImageBufAlgo.channels(image, order)
-    if source.suffix.lower() in LINEAR_SUFFIXES:
+    if source_suffix(source) in LINEAR_SUFFIXES:
         small = oiio.ImageBufAlgo.colorconvert(small, "linear", "sRGB")
 
     # Write under another name first: a crash must not leave half a file that

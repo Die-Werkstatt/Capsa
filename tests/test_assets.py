@@ -174,7 +174,8 @@ def test_two_numbered_files_are_no_sequence(tmp_path: Path):
 
 def write_exr(path: Path, width: int, height: int) -> None:
     image = oiio.ImageBuf(oiio.ImageSpec(width, height, 3, "half"))
-    assert image.write(str(path)), image.geterror()
+    # A .tx is a TIFF inside; OpenImageIO picks the writer by the ending.
+    assert image.write(str(path), fileformat="tiff" if path.suffix == ".tx" else ""), image.geterror()
 
 
 def test_lone_exr_is_an_hdri_only_at_two_to_one(tmp_path: Path):
@@ -182,3 +183,11 @@ def test_lone_exr_is_an_hdri_only_at_two_to_one(tmp_path: Path):
     write_exr(tmp_path / "shot010_beauty.exr", 48, 27)  # a render, 16:9
     kinds = {asset.name: asset.kind for asset in group(scan(tmp_path).files)}
     assert kinds == {"studio_4k": Kind.HDRI, "shot010_beauty": Kind.TEXTURE}
+
+
+def test_tx_made_from_an_exr_follows_the_exr_rule(tmp_path: Path):
+    # Sandro's hdri_ext_spreeBank_Raw_ACEScg.exr.tx, 4096 x 2048.
+    write_exr(tmp_path / "spreeBank_ACEScg.exr.tx", 64, 32)
+    write_exr(tmp_path / "wood_color.tx", 64, 32)
+    kinds = {asset.path.name: asset.kind for asset in group(scan(tmp_path).files)}
+    assert kinds == {"spreeBank_ACEScg.exr.tx": Kind.HDRI, "wood_color.tx": Kind.TEXTURE}

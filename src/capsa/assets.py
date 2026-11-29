@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from capsa.scanner import FileRecord, Kind
-from capsa.thumbnails import image_size
+from capsa.thumbnails import image_size, source_suffix
 
 # Words in a texture's file name that say which map it is.
 COLOR_WORDS = {"color", "basecolor", "albedo", "diffuse", "diff", "col"}
@@ -164,9 +164,13 @@ def is_panorama(record: FileRecord) -> bool:
 
     An equirectangular HDRI is 2:1; a render saved as .exr usually is not. Inside
     a material an .exr is a map and never gets here. A header OpenImageIO cannot
-    read keeps the old rule: an HDRI.
+    read keeps the old rule: an HDRI. A .tx made from an .exr or .hdr
+    ("sky.exr.tx") follows the same rule.
     """
-    if record.path.suffix.lower() != ".exr":
+    if record.path.suffix.lower() == ".tx":
+        if source_suffix(record.path) not in (".exr", ".hdr"):
+            return False
+    elif record.path.suffix.lower() != ".exr":
         return False
     size = image_size(record.path)
     return size is None or size[0] == 2 * size[1]
