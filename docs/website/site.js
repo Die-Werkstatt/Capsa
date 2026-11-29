@@ -17,15 +17,23 @@ function startSwap(reduce) {
   }, 3200);
 }
 
-// Library: each row is repeated once so the drift can loop without a seam.
-// The copy is hidden from screen readers; the first set already names every asset.
+// Library: the drift moves each row by half its width, so the first half must
+// span the widest screen or the row runs out before it loops. The set repeats
+// until it does, then the whole row is doubled for a seamless loop.
+// Copies are hidden from screen readers; the first set already names every asset.
+function copyTile(tile) {
+  const copy = tile.cloneNode(true);
+  copy.setAttribute("aria-hidden", "true");
+  return copy;
+}
+
 function loopTracks() {
+  const wide = Math.max(screen.width, innerWidth);
   document.querySelectorAll(".track").forEach(track => {
-    [...track.children].forEach(tile => {
-      const copy = tile.cloneNode(true);
-      copy.setAttribute("aria-hidden", "true");
-      track.append(copy);
-    });
+    const set = [...track.children];
+    if (!set.length) return;
+    while (track.scrollWidth < wide) track.append(...set.map(copyTile));
+    track.append(...[...track.children].map(copyTile));
   });
 }
 
