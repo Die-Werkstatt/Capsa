@@ -20,7 +20,7 @@ the reason, so the same discussion does not happen twice.
 | pytest | dev | Runs the unit tests. |
 | ruff | dev | Lint and format. Pinned to 0.16.7, the version aislop 0.16.0 runs. |
 | uv_build | build | Builds the `capsa` package from `src/`; uv's own backend. |
-| three.js r128 (cdnjs) | website, prototype | The 3D box on `docs/website` and the material sphere in `docs/design/prototype.html`. Loaded at runtime. |
+| three.js r128 (cdnjs) | prototype | The material sphere in `docs/design/prototype.html`. Loaded at runtime. |
 | Google Fonts | website, prototype | Barlow and IBM Plex, loaded at runtime. |
 | IBM Plex Sans and Mono | window | Three `.woff2` files in `src/capsa/web/fonts/`, from Fontsource's Latin subset, with their licence (SIL OFL 1.1) beside them. |
 
@@ -28,3 +28,4 @@ the reason, so the same discussion does not happen twice.
 
 | Dependency | Removed in | Why |
 |---|---|---|
+| three.js on the website | the scroll-motion website | The 3D box redrew every frame for as long as the page was open. The mark is now an SVG drawn with CSS. |

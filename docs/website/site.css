@@ -1,0 +1,176 @@
+/* Barlow caps for headings and labels: Die Werkstatt's house type, shared with Kompass.
+   IBM Plex Sans and Mono for text and data: what the Capsa window uses. */
+:root {
+  --ground: #08080A;
+  --surface: #0F0F11;
+  --tile: #121214;
+  --line: rgba(237, 237, 237, .07);
+  --line2: rgba(237, 237, 237, .16);
+  --ink: #EDEDED;
+  --mid: #8C8D94;
+  --low: #55565D;
+  --lid: #4F8CFF;
+  --fault: #E8664A;
+  --display: "Barlow", "IBM Plex Sans", sans-serif;
+  --text: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+  --ease: cubic-bezier(.3, .7, .2, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 64px }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip }
+a { color: inherit }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
+h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: 600 }
+h1, h2, h3 { font-family: var(--display); text-transform: uppercase }
+p, figure, ul { margin: 0 }
+img { display: block; max-width: 100%; height: auto }
+.defs { position: absolute }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)) }
+@media (max-width: 600px) { .wrap { padding-inline: 16px } }
+
+/* header */
+.top { position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--line) }
+.top .wrap { display: flex; justify-content: space-between; align-items: center; height: 64px }
+.top .lockup { height: 15px; width: auto; display: block }
+.nav { display: flex; gap: 32px; font: 500 14px/1 var(--display); letter-spacing: .12em; text-transform: uppercase }
+.nav a { color: var(--mid); text-decoration: none; padding-block: 12px }
+.nav a:hover { color: var(--ink) }
+
+/* button: outlined, filled on hover */
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; font: 600 15px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; border: 1.5px solid var(--ink); color: var(--ink); white-space: nowrap; transition: background .12s, color .12s }
+.btn:hover, .btn:focus-visible { background: var(--ink); color: var(--ground) }
+/* Download has no build yet: drawn in the low grey, no fill on hover. */
+.btn.off { border-color: var(--low); color: var(--low); cursor: not-allowed }
+.btn.off:hover { background: none; color: var(--low) }
+
+/* hero */
+.hero { min-height: 760px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 48px; padding-block: 64px }
+.hero-text { display: grid; gap: 28px; justify-items: start }
+.hero h1 { font-size: clamp(48px, 7.4vw, 96px); line-height: .95; letter-spacing: .02em }
+.lead { font-size: 18px; color: var(--mid); max-width: 34ch }
+.swap { display: inline-grid; overflow: hidden; vertical-align: bottom; padding-bottom: .04em }
+.swap span { grid-area: 1 / 1; transition: transform .45s var(--ease), opacity .45s }
+.swap span.out { transform: translateY(-.7em); opacity: 0 }
+.swap span.wait { transform: translateY(.7em); opacity: 0; transition: none }
+.mark { width: 100%; max-width: 400px; justify-self: center; overflow: visible }
+.mark .guides path { fill: none; stroke: rgba(237, 237, 237, .22); stroke-width: .25 }
+.mark .ink path { fill: none; stroke-width: 10 }
+.mark .edges path { fill: none; stroke: var(--ink); stroke-width: .5; opacity: 0 }
+@media (max-width: 820px) {
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 48px 72px }
+  .mark { grid-row: 1; max-width: 220px; justify-self: start }
+}
+
+/* sections */
+section { scroll-margin-top: 64px }
+h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1; letter-spacing: .04em }
+.rule { border-top: 1px solid var(--line2); padding-top: 40px }
+
+/* library: two rows of thumbnails drifting in opposite directions */
+.library { padding: 40px 0 160px }
+.library h2 { margin-bottom: 48px }
+.strip { display: grid; gap: 16px; padding: 14px 0 6px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent) }
+.track { display: flex; gap: 16px; width: max-content }
+.tile { width: 200px; font-size: 13px; transition: transform .35s var(--ease) }
+.tile img { width: 200px; height: 200px; object-fit: cover; background: var(--tile); outline: 1px solid transparent; outline-offset: -1px; transition: outline-color .35s, filter .35s }
+.tile figcaption { margin-top: 8px; display: grid }
+.tile small { color: var(--low); font-size: 12px }
+.tile:hover { transform: translateY(-6px) }
+.tile:hover img { outline-color: rgba(237, 237, 237, .28); filter: brightness(1.12) }
+@media (max-width: 600px) { .tile, .tile img { width: 150px } .tile img { height: 150px } }
+
+/* features: the window stays pinned while the features scroll past */
+.features h2 { margin-bottom: 0 }
+.pin { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 72px }
+.pin-left { position: relative }
+.window { position: sticky; top: 150px; margin: 56px 0 140px; border: 1px solid var(--line2); background: #0B0B0D; display: grid; grid-template-rows: 40px 1fr; height: 470px; overflow: hidden; font-size: 13px; line-height: 1.4; box-shadow: 0 40px 120px rgba(0, 0, 0, .7) }
+.w-bar { background: var(--surface); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 80px 1fr 80px; gap: 12px; align-items: center; padding: 0 14px }
+.w-name { font: 600 11px var(--display); letter-spacing: .14em }
+.w-search { display: flex; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--line2); color: var(--mid) }
+.w-search kbd { margin-left: auto; font: 10px var(--mono); color: var(--low) }
+.w-ctl { justify-self: end; color: var(--mid); letter-spacing: 10px }
+.w-body { display: grid; grid-template-columns: 150px minmax(0, 1fr) 170px; min-height: 0 }
+.w-nav { border-right: 1px solid var(--line); padding: 16px 0; color: var(--mid); display: grid; align-content: start; gap: 18px }
+.w-nav h4, .w-info h4 { margin: 0 16px 6px; font: 400 12px var(--text); color: var(--low) }
+.w-nav p { display: flex; justify-content: space-between; padding: 4px 16px }
+.w-nav p.on { color: var(--ink) }
+.w-nav p.bad { color: var(--fault) }
+.w-nav b { font: 400 11px var(--mono); color: var(--low) }
+.w-nav p.bad b { color: inherit }
+.w-grid { padding: 18px 16px; overflow: hidden }
+.w-grid h5 { margin: 0 0 20px; font: 400 15px var(--text) }
+.w-grid h5 small { font: 11px var(--mono); color: var(--mid) }
+.w-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px }
+.w-tiles div { position: relative; font-size: 11.5px }
+.w-tiles img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--tile) }
+.w-tiles span { display: block; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.w-tiles .sel::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 3px; background: var(--lid) }
+.w-info { border-left: 1px solid var(--line); padding: 18px 16px; display: grid; align-content: start; gap: 10px }
+.w-info img { width: 100%; aspect-ratio: 1; object-fit: cover }
+.w-info h6 { font: 400 14px var(--text) }
+.w-info h4 { margin: 0 }
+.w-info ul { list-style: none; padding: 0; font: 11px var(--mono); color: var(--mid) }
+.w-info li { padding: 3px 0; border-bottom: 1px solid var(--line) }
+.feats { padding: 120px 0 200px }
+.feat { height: 420px; display: grid; align-content: center; gap: 12px }
+.feat h3 { font-size: 32px; letter-spacing: .1em }
+.feat p { color: var(--mid); font-size: 17px; max-width: 30ch }
+.planned { border-top: 1px solid var(--line); padding: 32px 0 120px; display: grid; grid-template-columns: 160px repeat(3, minmax(0, 1fr)); gap: 32px }
+.planned h3 { grid-row: span 2; font: 500 13px/1.6 var(--display); letter-spacing: .14em; color: var(--mid) }
+.planned h4 { font: 600 15px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--mid) }
+.planned p { color: var(--low); font-size: 14px }
+@media (max-width: 960px) {
+  .pin { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  .window { position: relative; top: 0; margin: 40px 0 0; height: auto }
+  .w-body { grid-template-columns: 130px minmax(0, 1fr) }
+  .w-info { display: none }
+  .feats { padding: 32px 0 64px }
+  .feat { height: auto; padding-block: 24px }
+  .planned { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .planned h3 { grid-row: auto; grid-column: 1 / -1 }
+}
+@media (max-width: 600px) { .w-nav, .w-ctl { display: none } .w-bar { grid-template-columns: 64px minmax(0, 1fr) } .w-body { grid-template-columns: minmax(0, 1fr) } .planned { grid-template-columns: minmax(0, 1fr) } }
+
+/* download */
+.download { min-height: 640px; display: grid; align-content: center; justify-items: center; text-align: center; gap: 32px; border-top: 1px solid var(--line2); padding: 96px 16px }
+.download svg { width: 88px }
+.download h2 { font-size: clamp(40px, 5vw, 56px); letter-spacing: .06em }
+.facts { font: 13px var(--mono); color: var(--mid) }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center }
+
+footer { border-top: 1px solid var(--line) }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 28px 64px; font-size: 13px; color: var(--mid) }
+
+/* Motion. Everything above is the finished, still page; these only animate towards it. */
+@media (prefers-reduced-motion: no-preference) {
+  .in { animation: in .7s var(--ease) calc(var(--i, 0) * 90ms) both }
+  @keyframes in { from { opacity: 0; transform: translateY(20px) } }
+  .track { animation: drift 120s linear infinite }
+  .track.back { animation-direction: reverse }
+  @keyframes drift { to { transform: translateX(-50%) } }
+
+  /* The mark is sketched: guide lines, then outlines, then the colour inks in behind each outline. */
+  .mark .guides path { stroke-dasharray: 1; animation: pen 1s cubic-bezier(.6, 0, .3, 1) calc(var(--i) * 70ms) both, settle .8s 3.8s ease-out both }
+  .mark .edges path { opacity: 1; stroke-dasharray: 1; animation: pen var(--t) cubic-bezier(.45, 0, .35, 1) var(--d) both, gone .6s 3.6s ease-out both }
+  .mark .ink path { stroke-dasharray: 1; animation: pen var(--t) cubic-bezier(.45, 0, .35, 1) var(--d) both }
+  @keyframes pen { from { stroke-dashoffset: 1 } }
+  @keyframes settle { to { opacity: .35 } }
+  @keyframes gone { to { opacity: 0 } }
+
+  @supports (animation-timeline: view()) {
+    .rv { animation: rv linear both; animation-timeline: view(); animation-range: entry 0% entry 70% }
+    @keyframes rv { from { opacity: 0; transform: translateY(20px) } }
+    .features { timeline-scope: --f0, --f1, --f2, --f3, --f4, --f5 }
+    @media (min-width: 961px) {
+      .feat { animation: focus linear both; animation-timeline: view(); animation-range: cover 10% cover 90% }
+      @keyframes focus { 0%, 100% { opacity: .22 } 35%, 65% { opacity: 1 } }
+      /* The window part a feature is about stays lit; the rest of the window dims. */
+      .part { animation: part linear both; animation-range: cover 22% cover 78% }
+      @keyframes part { 0%, 100% { opacity: .3 } 25%, 75% { opacity: 1 } }
+      .chrome { opacity: .3 }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .strip { overflow-x: auto } }
