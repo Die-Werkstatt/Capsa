@@ -12,10 +12,11 @@ It is the first part of Capsa that opens your files. It only reads them. The one
 
 1. Work out the thumbnail's file name (see below). If that file exists, return it and stop.
 2. Open the image with OpenImageIO. If it cannot read the file, return nothing.
-3. Keep the first three channels: red, green, blue. Alpha is dropped. A map with one channel, like roughness, is repeated three times and stays grey.
-4. Shrink it so the longer side is 512 pixels. A smaller image keeps its size.
-5. If the file is an `.exr` or `.hdr`, convert it from linear to sRGB.
-6. Save it as a JPEG.
+3. Shrink it so the longer side is 512 pixels. A smaller image keeps its size.
+4. If it has alpha, lay it over a grey checker, the way Photoshop or Nuke show transparency. A signature saved as black strokes on a transparent background is black in every pixel; only the alpha says where the strokes are. Without the checker its thumbnail is all black.
+5. Keep the first three channels: red, green, blue. A map with one channel, like roughness, is repeated three times and stays grey.
+6. If the file is an `.exr` or `.hdr`, convert it from linear to sRGB.
+7. Save it as a JPEG.
 
 ## Why `.exr` and `.hdr` need converting
 
@@ -25,9 +26,11 @@ Anything brighter than white is clipped to white. A thumbnail of a sky with a su
 
 ## The file name is the cache key
 
-The thumbnail's name is a **hash** of three things: the source's path, its size and its date. It looks like `3f9a...c2.jpg`.
+The thumbnail's name is a **hash** of four things: `VERSION`, the source's path, its size and its date. It looks like `3f9a...c2.jpg`.
 
 Save a new version of a texture and its size or date changes. That gives another name, the file with that name does not exist, and the thumbnail is made again. Nothing has to compare dates or remember what is out of date.
+
+`VERSION` is a number at the top of the file. Raising it when thumbnails come out differently gives every file a new name, so all thumbnails are made again once.
 
 The old thumbnail stays in the cache. Nothing clears it yet.
 

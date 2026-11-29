@@ -2,6 +2,8 @@
 
 Every technical term used in Capsa, in plain language. Alphabetical.
 
+**Alpha:** the fourth channel of an image: how opaque each pixel is, from 0 (see-through) to 1 (solid). Its colour can be anything where alpha is 0.
+
 **Asset:** one thing in the catalogue: a material, an HDRI, a model. It can be one file or a folder of files.
 
 **Bridge:** pywebview's link between the page's JavaScript and Python. `window.pywebview.api.search("metal")` in JavaScript runs `Api.search("metal")` in Python and hands back the answer.

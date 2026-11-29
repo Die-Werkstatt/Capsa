@@ -120,6 +120,29 @@ def test_gloss_mask_roughness_folder_is_a_material(tmp_path: Path):
     assert asset.name == "Scratches_Marks_01_4K"
 
 
+def test_material_without_color_shows_a_map(tmp_path: Path):
+    # Sandro's WindowStains set: gloss and roughness only, plus a Houdini .rat.
+    (asset,) = make(
+        tmp_path,
+        [
+            "WindowStains/Window_Stains_4K_Gloss.jpg",
+            "WindowStains/Window_Stains_4K_Roughness.jpg",
+            "WindowStains/Window_Stains_4K_Roughness.jpg.rat",
+        ],
+    )
+    assert asset.kind == Kind.MATERIAL
+    assert asset.cover.name == "Window_Stains_4K_Gloss.jpg"
+
+
+def test_bump_and_cavity_are_maps_not_previews(tmp_path: Path):
+    # The leather set in Sandro's library ships Bump and Cavity beside BaseColor.
+    (asset,) = make(
+        tmp_path,
+        [f"leather/Leather_4K_{map}.jpg" for map in ("AO", "BaseColor", "Bump", "Cavity")],
+    )
+    assert asset.cover.name == "Leather_4K_BaseColor.jpg"
+
+
 def test_numbered_frames_are_one_sequence(tmp_path: Path):
     # Sandro's caustics folder: 240 frames numbered from 0000.
     stem = "caustics_02b/02B_Caribbean_Caustics_Deep_FREE_SAMPLE_"

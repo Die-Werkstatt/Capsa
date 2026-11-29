@@ -12,6 +12,11 @@ import OpenImageIO as oiio
 
 SIZE = 512  # longest side in pixels; a catalogue tile on a 4k screen is smaller
 LINEAR_SUFFIXES = {".exr", ".hdr"}  # stored as light values, not as screen colours
+# Raise it when thumbnails come out differently: every old cache name stops matching.
+VERSION = 2
+# Two greys behind a transparent image: black ink and white ink both show.
+CHECKER_SQUARE = 16
+CHECKER_GREYS = (0.4, 0.6)
 
 log = logging.getLogger(__name__)
 
@@ -19,7 +24,7 @@ log = logging.getLogger(__name__)
 def thumbnail_path(source: Path, cache: Path) -> Path:
     """Where the thumbnail of `source` lives. A changed file gets a new name."""
     stat = source.stat()
-    key = f"{source}|{stat.st_size}|{stat.st_mtime_ns}"
+    key = f"{VERSION}|{source}|{stat.st_size}|{stat.st_mtime_ns}"
     return cache / f"{hashlib.sha256(key.encode()).hexdigest()[:32]}.jpg"
 
 
@@ -38,15 +43,27 @@ def make_thumbnail(source: Path, cache: Path) -> Path | None:
         return None
 
     spec = image.spec()
-    # One channel is a grey map: repeat it. Otherwise the first three are the colour.
-    order = (0, 1, 2) if spec.nchannels >= 3 else (0, 0, 0)
-    small = oiio.ImageBufAlgo.channels(image, order)
-
     scale = min(1.0, SIZE / max(spec.width, spec.height))
     width = max(1, round(spec.width * scale))
     height = max(1, round(spec.height * scale))
     if scale < 1.0:
-        small = oiio.ImageBufAlgo.resize(small, roi=oiio.ROI(0, width, 0, height))
+        image = oiio.ImageBufAlgo.resize(image, roi=oiio.ROI(0, width, 0, height))
+    if spec.alpha_channel >= 0:
+        # A logo or signature can be all black and drawn only in its alpha.
+        dark, light = CHECKER_GREYS
+        backdrop = oiio.ImageBufAlgo.checker(
+            CHECKER_SQUARE,
+            CHECKER_SQUARE,
+            1,
+            (dark,) * spec.nchannels,
+            (light,) * spec.nchannels,
+            roi=image.roi,
+        )
+        image = oiio.ImageBufAlgo.over(image, backdrop)
+
+    # One channel is a grey map: repeat it. Otherwise the first three are the colour.
+    order = (0, 1, 2) if spec.nchannels >= 3 else (0, 0, 0)
+    small = oiio.ImageBufAlgo.channels(image, order)
     if source.suffix.lower() in LINEAR_SUFFIXES:
         small = oiio.ImageBufAlgo.colorconvert(small, "linear", "sRGB")
 

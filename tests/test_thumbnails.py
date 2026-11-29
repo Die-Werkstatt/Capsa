@@ -5,7 +5,7 @@ import numpy as np
 import OpenImageIO as oiio
 import pytest
 
-from capsa.thumbnails import SIZE, image_size, make_thumbnail, thumbnail_path
+from capsa.thumbnails import CHECKER_SQUARE, SIZE, image_size, make_thumbnail, thumbnail_path
 
 
 def write_image(path: Path, width: int, height: int, channels: int, value: float) -> Path:
@@ -71,6 +71,14 @@ def test_grey_map_becomes_grey_rgb(library, cache):
 def test_alpha_is_dropped(library, cache):
     source = write_image(library / "decal.png", 64, 64, 4, 0.5)
     assert read_pixels(make_thumbnail(source, cache)).shape == (64, 64, 3)
+
+
+def test_transparent_black_shows_a_checker(library, cache):
+    # Sandro's signature PNGs: black everywhere, the strokes only in alpha.
+    source = write_image(library / "signature.png", 64, 64, 4, 0.0)
+    pixels = read_pixels(make_thumbnail(source, cache))
+    assert pixels.max() > 50
+    assert pixels[0, 0, 0] != pixels[0, CHECKER_SQUARE, 0]
 
 
 def test_first_part_of_multipart_exr_is_used(library, cache):
