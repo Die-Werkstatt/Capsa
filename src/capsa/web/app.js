@@ -259,14 +259,14 @@ sort.onchange = (event) => {
   saveView();
 };
 setLayout(false);
-window.addEventListener("pywebviewready", async () => {
+// Called on start, before the first search, so the grid is drawn once and in the saved view.
+async function restoreView() {
   const view = await window.pywebview.api.view();
   order = view.sort;
   sort.value = order;
   setTileSize(view.tile);
   setLayout(view.list);
-  draw();
-});
+}
 
 nav.addEventListener("click", (event) => {
   const button = event.target.closest("[data-group]");
@@ -347,4 +347,7 @@ window.addEventListener("rescanned", () => {
 });
 
 // window.pywebview.api exists only after this event.
-window.addEventListener("pywebviewready", () => find(""));
+window.addEventListener("pywebviewready", async () => {
+  await restoreView();
+  find("");
+});

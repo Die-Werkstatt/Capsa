@@ -65,7 +65,7 @@ The sort order, the tile size and grid or list come back when you open Capsa aga
 {"sort": "name", "tile": 220, "list": true}
 ```
 
-The page cannot keep this itself. `open_window` starts pywebview in its default private mode, which stores nothing between sessions, so `localStorage` is empty at every start. The page asks Python instead: `Api.view()` when it opens, `Api.save_view(view)` after a change (choosing a sort, switching grid or list, letting go of the slider).
+The page cannot keep this itself. `open_window` starts pywebview in its default private mode, which stores nothing between sessions, so `localStorage` is empty at every start. The page asks Python instead: `Api.view()` when it opens, before the first search, so the grid is drawn once and already in the saved view; `Api.save_view(view)` after a change (choosing a sort, switching grid or list, letting go of the slider).
 
 Both methods check the values. `sort` must be Recent, Name or Size, `tile` a whole number from 100 to 260, `list` true or false. A missing file, a damaged one or a wrong value gives the default for that setting (Recent, 160, grid), and the window still opens. Saving writes `view.tmp` first and then renames it to `view.json`, so a crash in the middle never leaves half a file.
 
