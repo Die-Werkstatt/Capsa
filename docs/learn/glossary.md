@@ -42,6 +42,8 @@ Every technical term used in Capsa, in plain language. Alphabetical.
 
 **Hash:** a short fingerprint computed from some text. The same text always gives the same hash; a changed text gives another one.
 
+**JSON:** a plain-text way to write down values: `{"sort": "name", "tile": 220}`. Names in quotes, then a value: text, number, true or false, a list or another group. Python's `json` module reads and writes it. `view.json` is one.
+
 **Library root:** a folder you point Capsa at. Everything inside it belongs to the library.
 
 **Linear and sRGB:** two ways to store brightness. Linear stores the amount of light, which is what a renderer computes with. sRGB stores what a screen expects. Showing linear values unconverted looks too dark.

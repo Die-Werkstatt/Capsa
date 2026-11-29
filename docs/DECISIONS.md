@@ -153,3 +153,9 @@ One entry per non-obvious choice. Newest at the bottom.
 **Why:** The three.js box redrew every frame for as long as the page was open. CSS timelines run off the main thread and need no script. Sandro asked for motion that reveals the features while scrolling, kept simple.
 **Alternatives:** IntersectionObserver with JavaScript-driven classes: more code and main-thread work for the same effect. Keeping the 3D box: the lag the Kompass demo had.
 **Trade-off:** Browsers without scroll-driven animations (Firefox at the time of writing) show the finished page without the scroll effects. `prefers-reduced-motion` shows the same still page everywhere.
+
+## 2026-11-29: The view is kept in `view.json` in the data folder
+**Decision:** The sort order, tile size and grid or list are saved by `Api.save_view` in `view.json` in the data folder and read by `Api.view` at start (#64). Both check the values and fall back to the defaults. The file is written to `view.tmp` and then renamed. The selected group and the search text are not saved.
+**Why:** `open_window` starts pywebview with its default `private_mode=True`, which stores nothing between sessions (https://pywebview.flowrl.com/api/, `webview.start`), so `localStorage` would be empty at every start. The data folder already holds Capsa's other files.
+**Alternatives:** `localStorage` with `private_mode=False` and a `storage_path`: one more window option to know, and the setting lives in the browser engine's profile, outside Capsa's data folder. A table in the index: the view is not about assets, and a rebuilt index would lose it.
+**Trade-off:** Two more `Api` methods and one more file. Two Capsa windows open at once would overwrite each other's view.

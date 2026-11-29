@@ -238,13 +238,35 @@ function setLayout(asList) {
   layout.replaceChildren(icon(list ? "grid-icon" : "list-icon"));
   layout.setAttribute("aria-label", list ? "Switch to grid" : "Switch to list");
 }
-layout.onclick = () => setLayout(!list);
-tileSize.oninput = () => grid.style.setProperty("--tile-size", `${tileSize.value}px`);
-document.getElementById("sort").onchange = (event) => {
+const sort = document.getElementById("sort");
+function setTileSize(pixels) {
+  tileSize.value = pixels;
+  grid.style.setProperty("--tile-size", `${tileSize.value}px`);
+}
+// The view lives in Python's data folder: this window forgets localStorage on close.
+function saveView() {
+  window.pywebview.api.save_view({ sort: order, tile: Number(tileSize.value), list });
+}
+layout.onclick = () => {
+  setLayout(!list);
+  saveView();
+};
+tileSize.oninput = () => setTileSize(tileSize.value);
+tileSize.onchange = saveView;
+sort.onchange = (event) => {
   order = event.target.value;
   draw();
+  saveView();
 };
 setLayout(false);
+window.addEventListener("pywebviewready", async () => {
+  const view = await window.pywebview.api.view();
+  order = view.sort;
+  sort.value = order;
+  setTileSize(view.tile);
+  setLayout(view.list);
+  draw();
+});
 
 nav.addEventListener("click", (event) => {
   const button = event.target.closest("[data-group]");
