@@ -1,5 +1,5 @@
 // Settings sheet: library folders, Add folder, Rescan all.
-// After a scan it sends a "rescanned" event, and the catalogue searches again.
+// The catalogue calls `rescan` once on start. After a scan it sends a "rescanned" event, and the catalogue searches again.
 
 import { say } from "./ui.js";
 
@@ -33,11 +33,14 @@ async function drawSheet() {
   document.getElementById("asset-count").textContent = folders.reduce((sum, f) => sum + f.assets, 0);
 }
 
-async function rescan() {
+export async function rescan() {
   rescanButton.disabled = addButton.disabled = true;
   progress.classList.add("on");
   try {
     await window.pywebview.api.rescan();
+  } catch (error) {
+    say(`Could not scan: ${error.message ?? error}`);
+    return;
   } finally {
     progress.classList.remove("on");
     rescanButton.disabled = addButton.disabled = false;

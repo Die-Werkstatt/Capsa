@@ -153,3 +153,9 @@ One entry per non-obvious choice. Newest at the bottom.
 **Why:** The three.js box redrew every frame for as long as the page was open. CSS timelines run off the main thread and need no script. Sandro asked for motion that reveals the features while scrolling, kept simple.
 **Alternatives:** IntersectionObserver with JavaScript-driven classes: more code and main-thread work for the same effect. Keeping the 3D box: the lag the Kompass demo had.
 **Trade-off:** Browsers without scroll-driven animations (Firefox at the time of writing) show the finished page without the scroll effects. `prefers-reduced-motion` shows the same still page everywhere.
+
+## 2026-11-29: The index is refreshed on every start
+**Decision:** After the first search on start, the window runs the same rescan as the Rescan all button. No file watcher, no new dependency.
+**Why:** Issue #18 recommends it, and Sandro's library of 516 files walks in 0.02 s (#11). The grid shows from the index first, so nothing waits for the scan. A failed scan shows one line and leaves the buttons usable.
+**Alternatives:** watchdog 7.1: one inotify watch per directory on Linux, directory delete events reported as file events on Windows, no events on network mounts. A second scan path for start: the button's path already does it.
+**Trade-off:** Changes made while the window is open show after the next start or a manual Rescan all. Thumbnails of the first grid wait for the scan, because both make thumbnails under one lock. If a start scan gets slow on a large library, watchdog is the next question.

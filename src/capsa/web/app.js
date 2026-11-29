@@ -3,7 +3,7 @@
 // Thumbnails load one by one after the tiles are drawn, so the grid appears at once.
 
 import { drawDetails } from "./details.js";
-import { openSheet } from "./sheet.js";
+import { openSheet, rescan } from "./sheet.js";
 import "./frame.js";
 import { KINDS, askText, button, closeMenu, copyPath, explore, icon, openMenu, say, size, star } from "./ui.js";
 
@@ -325,4 +325,8 @@ window.addEventListener("rescanned", () => {
 });
 
 // window.pywebview.api exists only after this event.
-window.addEventListener("pywebviewready", () => find(""));
+// The grid shows from the index first; the scan then brings in what changed since last time.
+window.addEventListener("pywebviewready", async () => {
+  await find("");
+  rescan();
+});
