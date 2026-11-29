@@ -61,7 +61,7 @@ A sheet from the right: library folders (Add folder, file count per folder), ind
 - Selection: a 4px Lid bar lifted 8px above the selected tile, or on the left edge of a list row. It is the lid from the logo.
 - Corners: square everywhere.
 - Text: sentence case, plain-noun labels, no helper text, no tracked all-caps labels. Mono only for data and paths.
-- Type: IBM Plex Sans and IBM Plex Mono are placeholders until the font is chosen.
+- Type: IBM Plex Sans (300, 400) for text, IBM Plex Mono (400) for sizes, counts and paths. The window bundles both in `src/capsa/web/fonts/`. Barlow is for the website and brand, not the window.
 
 ## Not decided yet
 

@@ -136,9 +136,14 @@ One entry per non-obvious choice. Newest at the bottom.
 **Alternatives:** A tolerance of a pixel or two: no known HDRI needs it. Reading the header in a step after grouping: a second pass over the assets for the same answer.
 **Trade-off:** Grouping now reads files, so its tests make real `.exr` files. A cropped or non-equirectangular panorama shows as a texture.
 
+## 2026-11-29: Barlow for headings, IBM Plex for text and data
+**Decision:** Barlow (500, 600, caps) for headings and labels on the website and in the brand; IBM Plex Sans (300, 400) for text and IBM Plex Mono (400) for data, in the window and on the website. The window bundles its three Plex files; the website loads all of them from Google Fonts (#12, Sandro's card).
+**Why:** Barlow is Die Werkstatt's house type and Kompass uses it, so the products read as siblings. Plex was already in the window and on the approved website. All three are under the SIL Open Font License 1.1, which allows bundling.
+**Alternatives:** Plex only: Capsa would not share the house type. Barlow with the system UI font in the window: the window would look different on Linux, and `.claude/rules/typography.md` avoids a bare system stack. Michroma and Inter, the provisional brand fonts: never used in the window, and Inter is on the typography rule's list to avoid.
+**Trade-off:** About 60 KB of font files in the package. Only the Latin subset is bundled: characters outside it fall back to Segoe UI or Consolas.
+
 ## 2026-11-29: Transparent images sit on a checker, colourless sets show a map
 **Decision:** A thumbnail of an image with alpha is laid over a 16 px checker of 40 % and 60 % grey after shrinking. The cache key carries a `VERSION` number, now 2, so old thumbnails are made again. A material with no preview and no colour map takes its first map as cover. `Bump`, `Cavity` and `Glossy` are map words.
 **Why:** Sandro's signature PNGs are black in every pixel with the strokes only in alpha (checked on his files), so dropping alpha gave black tiles. The WindowStains set (gloss and roughness only) had no cover. The leather set's cover was its `Bump` map, taken for a preview because `Bump` was no map word.
 **Alternatives:** One flat grey or white behind the image: black or white strokes disappear on one of them. A sphere rendered from the maps for sets without a preview: a design choice of its own, proposed in an issue.
 **Trade-off:** A decal whose colour matters where alpha is low now shows the checker there instead of that colour. A colourless set's cover is a grey map, not a picture of the material.
-
