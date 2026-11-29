@@ -147,3 +147,9 @@ One entry per non-obvious choice. Newest at the bottom.
 **Why:** Sandro's signature PNGs are black in every pixel with the strokes only in alpha (checked on his files), so dropping alpha gave black tiles. The WindowStains set (gloss and roughness only) had no cover. The leather set's cover was its `Bump` map, taken for a preview because `Bump` was no map word.
 **Alternatives:** One flat grey or white behind the image: black or white strokes disappear on one of them. A sphere rendered from the maps for sets without a preview: a design choice of its own, proposed in an issue.
 **Trade-off:** A decal whose colour matters where alpha is low now shows the checker there instead of that colour. A colourless set's cover is a grey map, not a picture of the material.
+
+## 2026-11-29: The website moves with CSS scroll timelines, not WebGL
+**Decision:** The website has no three.js. The mark sketches itself in SVG on load, the library is two rows of thumbnails drifting in opposite directions, and in Features the window stays pinned while each feature lights its part of the window and dims the rest. Scroll effects use CSS scroll-driven animations (`animation-timeline`). The background is `#08080A`, darker than the window's `#0B0B0C` (Sandro's choice from three directions on a design canvas).
+**Why:** The three.js box redrew every frame for as long as the page was open. CSS timelines run off the main thread and need no script. Sandro asked for motion that reveals the features while scrolling, kept simple.
+**Alternatives:** IntersectionObserver with JavaScript-driven classes: more code and main-thread work for the same effect. Keeping the 3D box: the lag the Kompass demo had.
+**Trade-off:** Browsers without scroll-driven animations (Firefox at the time of writing) show the finished page without the scroll effects. `prefers-reduced-motion` shows the same still page everywhere.

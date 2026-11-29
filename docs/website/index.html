@@ -4,368 +4,162 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Capsa for Houdini</title>
+<meta name="description" content="Index the asset folders you already have and find any asset fast.">
+<meta name="theme-color" content="#08080A">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500&display=swap">
-<style>
-/* Barlow caps for headings and labels: Die Werkstatt's house type, shared with Kompass.
-   IBM Plex Sans and Mono for text and data: what the Capsa window uses. */
-:root {
-  --ground: #0B0B0C;
-  --surface: #111113;
-  --tile: #141416;
-  --line: rgba(237, 237, 237, .08);
-  --line2: rgba(237, 237, 237, .16);
-  --ink: #EDEDED;
-  --mid: #8C8D94;
-  --low: #55565D;
-  --lid: #4F8CFF;
-  --display: "Barlow", "IBM Plex Sans", sans-serif;
-  --text: "IBM Plex Sans", "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", Consolas, monospace;
-  color-scheme: dark;
-}
-* { box-sizing: border-box }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip }
-a { color: inherit }
-a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
-h1, h2, h3 { font-family: var(--display); font-weight: 600; text-transform: uppercase; margin: 0 }
-p { margin: 0 }
-.wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)) }
-@media (max-width: 600px) { .wrap { padding-inline: 16px } }
-
-#stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block }
-
-/* header */
-.top { position: fixed; inset: 0 0 auto; z-index: 5; background: var(--ground); border-bottom: 1px solid transparent; transition: border-color .2s }
-.top.scrolled { border-bottom-color: var(--line) }
-.top .wrap { display: flex; justify-content: space-between; align-items: center; height: 64px }
-.lockup { height: 15px; width: auto; display: block; color: var(--ink) }
-.nav { font: 500 14px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--mid); text-decoration: none }
-.nav:hover { color: var(--ink) }
-
-/* button: outlined, fills from the pointer like the Kompass site */
-.btn { --fill: var(--ink); --on: var(--ground); position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; font: 600 15px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; border: 1.5px solid var(--fill); color: var(--fill); white-space: nowrap; transition: color 120ms ease-out }
-.btn::before { content: ""; position: absolute; z-index: -1; left: var(--x, 50%); top: var(--y, 50%); width: 300%; aspect-ratio: 1; border-radius: 50%; background: var(--fill); transform: translate(-50%, -50%) scale(0); transition: transform 120ms ease-out }
-.btn:hover, .btn:focus-visible { color: var(--on) }
-.btn:hover::before, .btn:focus-visible::before { transform: translate(-50%, -50%) scale(1) }
-
-/* hero */
-.hero { min-height: 100svh; display: grid; align-content: center; gap: 28px; padding-block: 96px 64px }
-.hero h1 { font-size: clamp(44px, 7vw, 92px); line-height: .95; letter-spacing: .02em }
-.swap { display: inline-grid; overflow: hidden; vertical-align: bottom; padding-bottom: .04em }
-.swap span { grid-area: 1 / 1; transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .45s }
-.swap span.out { transform: translateY(-.7em); opacity: 0 }
-.swap span.wait { transform: translateY(.7em); opacity: 0; transition: none }
-.lead { font-size: 18px; color: var(--mid); max-width: 34ch }
-.hero .btn { justify-self: start }
-@media (max-width: 820px) { .hero { align-content: end; padding-bottom: 72px } }
-
-section { padding-block: 112px; border-top: 1px solid var(--line) }
-h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1; letter-spacing: .04em; margin-bottom: 48px }
-
-/* the window, drawn in the app's own layout and colours */
-.window { border: 1px solid var(--line2); background: var(--ground); display: grid; grid-template-rows: 40px 1fr; height: 560px; overflow: hidden; font-size: 13px; line-height: 1.4; box-shadow: 0 40px 120px rgb(0 0 0 / .6) }
-.w-bar { background: var(--surface); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr minmax(0, 420px) 1fr; align-items: center; padding: 0 14px }
-.w-bar .lockup { height: 10px }
-.w-search { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px; border: 1px solid var(--line2); color: var(--low) }
-.w-search kbd { margin-left: auto; font: 10px var(--mono); border: 1px solid var(--line2); padding: 0 5px }
-.w-ctl { justify-self: end; display: flex; gap: 22px; color: var(--mid) }
-.w-body { display: grid; grid-template-columns: 180px 1fr 240px; min-height: 0 }
-.w-nav { border-right: 1px solid var(--line); padding: 20px 0 }
-.w-nav h4 { margin: 0 20px 8px; font: 400 12px var(--text); color: var(--low) }
-.w-nav div { display: flex; justify-content: space-between; padding: 5px 20px; color: var(--mid) }
-.w-nav div b { font: 400 11px var(--mono); color: var(--low) }
-.w-nav div.on { color: var(--ink); box-shadow: inset 2px 0 var(--ink) }
-.w-nav div.bad { color: #E8664A }
-.w-nav h4 + div { margin-top: 0 }
-.w-nav div + h4 { margin-top: 20px }
-.w-grid { padding: 20px 24px; overflow: hidden }
-.w-grid h5 { margin: 0 0 16px; font: 400 18px var(--text) }
-.w-grid h5 small { font: 11px var(--mono); color: var(--mid); margin-left: 6px }
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px }
-.t { position: relative }
-.t svg { display: block; width: 100%; aspect-ratio: 1; background: var(--tile) }
-.t p { margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.t small { color: var(--low) }
-.t.on::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 4px; background: var(--lid) }
-.w-info { border-left: 1px solid var(--line); padding: 20px; display: grid; align-content: start; gap: 14px }
-.w-info svg { width: 100%; aspect-ratio: 1; background: var(--tile) }
-.w-info h6 { margin: 0; font: 400 16px var(--text) }
-.w-info dl { margin: 0; display: grid; grid-template-columns: auto 1fr }
-.w-info dt, .w-info dd { padding: 7px 0; border-bottom: 1px solid var(--line) }
-.w-info dt { color: var(--mid) }
-.w-info dd { margin: 0; text-align: right; font: 11.5px var(--mono); align-self: center }
-.thumb { fill: none; stroke: var(--mid); stroke-width: 1.25; stroke-linecap: square }
-@media (max-width: 1000px) { .w-info { display: none } .w-body { grid-template-columns: 160px 1fr } }
-@media (max-width: 680px) { .w-nav { display: none } .w-body { grid-template-columns: 1fr } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } .w-bar { grid-template-columns: auto 1fr; gap: 12px } .w-ctl { display: none } .window { height: 520px } }
-
-/* features */
-.feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 48px }
-.feat { padding-block: 20px 28px; border-top: 1px solid var(--line2) }
-.feat h3 { font-size: 18px; letter-spacing: .12em; margin-bottom: 6px }
-.feat p { color: var(--mid); font-size: 15px }
-.feats.later .feat { border-top-color: var(--line) }
-.feats.later h3 { color: var(--mid) }
-.feats.later p { color: var(--low) }
-.label { font: 500 13px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--mid); margin: 56px 0 0; padding-bottom: 16px }
-@media (max-width: 860px) { .feats { grid-template-columns: minmax(0, 1fr) } }
-
-/* download */
-.dl { min-height: 90svh; display: grid; align-content: center }
-.dl .wrap { width: 100% }
-.dl .panel { max-width: 560px; display: grid; gap: 40px }
-.dl h2 { margin: 0 }
-.plate { border: 1px solid var(--line2); background: rgb(17 17 19 / .6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 32px; display: grid; gap: 28px; justify-items: start }
-.plate .name { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100% }
-.plate h3 { font-size: 28px; line-height: 1; letter-spacing: .14em }
-.plate .name span { font: 13px var(--mono); color: var(--mid) }
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; margin: 0; width: 100% }
-.facts dt { font: 500 12px/1.4 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--mid) }
-.facts dd { margin: 0 }
-.actions { display: flex; flex-wrap: wrap; gap: 12px }
-/* Download has no build yet: drawn in the low grey, no fill on hover. */
-.btn.off { --fill: var(--low); cursor: not-allowed }
-.btn.off::before { display: none }
-@media (max-width: 560px) { .plate { padding: 22px } }
-
-footer { position: relative; z-index: 1; border-top: 1px solid var(--line) }
-footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 28px 64px; font-size: 13px; color: var(--mid) }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400&display=swap">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
 </head>
 <body>
 
-<canvas id="stage" aria-hidden="true"></canvas>
-
 <header class="top"><div class="wrap">
-  <svg class="lockup" viewBox="0 0 292 50" role="img" aria-label="Capsa"><g fill="none" stroke="currentColor" stroke-width="10"><rect width="50" height="10" fill="#4F8CFF" stroke="none"/><path d="M5 16V45H22M28 45H45V16"/><g transform="translate(68 0)"><path d="M40 5H5V45H40"/><g transform="translate(46 0)"><rect width="40" height="10" fill="#4F8CFF" stroke="none"/><path d="M5 16V50M35 16V50M5 27H35"/></g><path transform="translate(92 0)" d="M5 50V5H35V27H5"/><path transform="translate(138 0)" d="M40 5H5V27H35V45H0"/><g transform="translate(184 0)"><rect width="40" height="10" fill="#4F8CFF" stroke="none"/><path d="M5 16V50M35 16V50M5 27H35"/></g></g></g></svg>
-  <a class="nav" href="https://github.com/Die-Werkstatt/Capsa">Source</a>
+  <a href="#top" aria-label="Capsa"><svg class="lockup" viewBox="0 0 292 50" aria-hidden="true"><use href="#lockup"/></svg></a>
+  <nav class="nav">
+    <a href="#download">Download</a>
+    <a href="https://github.com/Die-Werkstatt/Capsa">Source</a>
+  </nav>
 </div></header>
 
-<main>
-  <div class="wrap hero">
-    <h1>Stash the<br><span class="swap" id="swap"><span>models</span></span></h1>
-    <p class="lead">Index the asset folders you already have and find any asset fast.</p>
-    <a class="btn" href="#download">Download</a>
-  </div>
+<main id="top">
+  <section class="wrap hero">
+    <div class="hero-text">
+      <h1 class="in">Stash the<br><span class="swap" id="swap"><span>models</span><span class="wait" aria-hidden="true">textures</span><span class="wait" aria-hidden="true">HDRIs</span><span class="wait" aria-hidden="true">stages</span><span class="wait" aria-hidden="true">caches</span></span></h1>
+      <p class="lead in" style="--i: 2">Index the asset folders you already have and find any asset fast.</p>
+      <a class="btn in" style="--i: 3" href="#download">Download</a>
+    </div>
+    <svg class="mark" viewBox="-14 -14 78 78" aria-hidden="true">
+      <g class="guides">
+        <path style="--i: 0" pathLength="1" d="M-14 0H64"/>
+        <path style="--i: 1" pathLength="1" d="M-14 10H64"/>
+        <path style="--i: 2" pathLength="1" d="M-14 16H64"/>
+        <path style="--i: 3" pathLength="1" d="M-14 40H64"/>
+        <path style="--i: 4" pathLength="1" d="M-14 50H64"/>
+        <path style="--i: 1" pathLength="1" d="M0 -14V64"/>
+        <path style="--i: 2" pathLength="1" d="M10 -14V64"/>
+        <path style="--i: 3" pathLength="1" d="M22 -14V64"/>
+        <path style="--i: 4" pathLength="1" d="M28 -14V64"/>
+        <path style="--i: 5" pathLength="1" d="M40 -14V64"/>
+        <path style="--i: 6" pathLength="1" d="M50 -14V64"/>
+      </g>
+      <g class="ink">
+        <path style="--d: 1.4s; --t: .7s" pathLength="1" d="M0 5H50" stroke="#4F8CFF"/>
+        <path style="--d: 1.85s; --t: .9s" pathLength="1" d="M5 16V45H22" stroke="#EDEDED"/>
+        <path style="--d: 2.1s; --t: .9s" pathLength="1" d="M28 45H45V16" stroke="#EDEDED"/>
+      </g>
+      <g class="edges">
+        <path style="--d: .6s; --t: .8s" pathLength="1" d="M0 0H50V10H0Z"/>
+        <path style="--d: .85s; --t: 1s" pathLength="1" d="M0 16H10V40H22V50H0Z"/>
+        <path style="--d: 1.1s; --t: 1s" pathLength="1" d="M28 40H40V16H50V50H28Z"/>
+      </g>
+    </svg>
+  </section>
 
-  <section id="library">
-    <div class="wrap">
-      <h2>Library</h2>
-      <div class="window" aria-label="The Capsa window: sidebar, thumbnail grid and details">
-        <div class="w-bar">
-          <svg class="lockup" viewBox="0 0 292 50" aria-hidden="true"><use href="#lk"/></svg>
-          <div class="w-search">Search<kbd>Ctrl K</kbd></div>
-          <div class="w-ctl" aria-hidden="true"><span>&#8211;</span><span>&#9633;</span><span>&#10005;</span></div>
-        </div>
-        <div class="w-body">
-          <nav class="w-nav" aria-hidden="true">
-            <h4>Library</h4>
-            <div class="on">All <b>16</b></div><div>Favourites <b>3</b></div><div>Models <b>2</b></div><div>Materials <b>8</b></div><div>Textures <b>1</b></div><div>HDRIs <b>4</b></div><div>Caches <b>1</b></div>
-            <h4>Collections</h4>
-            <div>Added this week <b>5</b></div><div>Street kit <b>6</b></div>
-            <h4>Needs attention</h4>
-            <div class="bad">Missing files <b>1</b></div>
-          </nav>
-          <div class="w-grid">
-            <h5>All <small>16</small></h5>
-            <div class="tiles" id="tiles"></div>
-          </div>
-          <aside class="w-info" aria-hidden="true">
-            <svg viewBox="0 0 100 100" id="info-thumb"></svg>
-            <h6>concrete_031</h6>
-            <dl><dt>Type</dt><dd>Material</dd><dt>Maps</dt><dd>5</dd><dt>Size</dt><dd>48.2 MB</dd><dt>Path</dt><dd>D:\Library\Mat…</dd></dl>
-          </aside>
-        </div>
+  <section id="library" class="library">
+    <div class="wrap rule"><h2 class="rv">Organize your library</h2></div>
+    <div class="strip rv">
+      <div class="track">
+        <figure class="tile"><img src="thumbs/concrete_031.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>concrete_031<small>Material</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/goegap.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>goegap<small>HDRI</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/fire_hydrant.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>fire_hydrant<small>Model</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/metal_053b.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>metal_053b<small>Material</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/caustics.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>caustics<small>Sequence</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/studio_small_07.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>studio_small_07<small>HDRI</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/armchair_01.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>armchair_01<small>Model</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/sparks_sim.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>sparks_sim<small>Cache</small></figcaption></figure>
+      </div>
+      <div class="track back">
+        <figure class="tile"><img src="thumbs/concrete_032.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>concrete_032<small>Material</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/lantern_01.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>lantern_01<small>Model</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/kloppenheim_02.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>kloppenheim_02<small>HDRI</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/marble_bust_01.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>marble_bust_01<small>Model</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/metal_049a.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>metal_049a<small>Material</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/qwantani_noon.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>qwantani_noon<small>HDRI</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/facade_016.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>facade_016<small>Material</small></figcaption></figure>
+        <figure class="tile"><img src="thumbs/concrete_030.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption>concrete_030<small>Material</small></figcaption></figure>
       </div>
     </div>
   </section>
 
-  <section id="features">
-    <div class="wrap">
-      <h2>Features</h2>
-      <div class="feats">
-        <div class="feat"><h3>Index</h3><p>Scans your folders read-only and keeps its index outside them.</p></div>
-        <div class="feat"><h3>Assets</h3><p>Groups texture maps into materials and frames into sequences.</p></div>
-        <div class="feat"><h3>Search</h3><p>Full text over names, paths, types and tags.</p></div>
-        <div class="feat"><h3>Thumbnails</h3><p>Previews of images and HDRIs, cached once.</p></div>
-        <div class="feat"><h3>Collections</h3><p>Favourites, tags and your own collections.</p></div>
-        <div class="feat"><h3>Missing files</h3><p>Assets whose files are gone, in one list.</p></div>
+  <section id="features" class="features">
+    <div class="wrap rule">
+      <h2 class="rv">Features</h2>
+      <div class="pin">
+        <div class="pin-left">
+          <div class="window" aria-hidden="true">
+            <div class="w-bar">
+              <span class="w-name chrome">CAPSA</span>
+              <div class="w-search part" style="animation-timeline: --f2">concrete<kbd>Ctrl K</kbd></div>
+              <span class="w-ctl chrome">&#8211; &#9633; &#10005;</span>
+            </div>
+            <div class="w-body">
+              <div class="w-nav">
+                <div class="part" style="animation-timeline: --f0">
+                  <h4>Library</h4>
+                  <p>All<b>16</b></p><p>Models<b>4</b></p><p class="on">Materials<b>6</b></p><p>Textures<b>1</b></p><p>HDRIs<b>4</b></p>
+                </div>
+                <div class="part" style="animation-timeline: --f4">
+                  <h4>Collections</h4>
+                  <p>Favourites<b>3</b></p><p>Street kit<b>6</b></p>
+                </div>
+                <p class="part bad" style="animation-timeline: --f5">Missing files<b>1</b></p>
+              </div>
+              <div class="w-grid part" style="animation-timeline: --f3">
+                <h5>Materials <small>6</small></h5>
+                <div class="w-tiles">
+                  <div class="sel"><img src="thumbs/concrete_031.jpg" alt="" width="480" height="480" loading="lazy"><span>concrete_031</span></div>
+                  <div><img src="thumbs/concrete_032.jpg" alt="" width="480" height="480" loading="lazy"><span>concrete_032</span></div>
+                  <div><img src="thumbs/concrete_030.jpg" alt="" width="480" height="480" loading="lazy"><span>concrete_030</span></div>
+                  <div><img src="thumbs/metal_049a.jpg" alt="" width="480" height="480" loading="lazy"><span>metal_049a</span></div>
+                  <div><img src="thumbs/metal_053b.jpg" alt="" width="480" height="480" loading="lazy"><span>metal_053b</span></div>
+                  <div><img src="thumbs/facade_016.jpg" alt="" width="480" height="480" loading="lazy"><span>facade_016</span></div>
+                </div>
+              </div>
+              <div class="w-info part" style="animation-timeline: --f1">
+                <img src="thumbs/concrete_031.jpg" alt="" width="480" height="480" loading="lazy">
+                <h6>concrete_031</h6>
+                <h4>Maps</h4>
+                <ul><li>albedo</li><li>roughness</li><li>normal</li><li>height</li><li>ao</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="feats">
+          <div class="feat" style="view-timeline-name: --f0"><h3>Index</h3><p>Scans your folders read-only and keeps its index outside them.</p></div>
+          <div class="feat" style="view-timeline-name: --f1"><h3>Assets</h3><p>Groups texture maps into materials and frames into sequences.</p></div>
+          <div class="feat" style="view-timeline-name: --f2"><h3>Search</h3><p>Full text over names, paths, types and tags.</p></div>
+          <div class="feat" style="view-timeline-name: --f3"><h3>Thumbnails</h3><p>Previews of images and HDRIs, cached once.</p></div>
+          <div class="feat" style="view-timeline-name: --f4"><h3>Collections</h3><p>Favourites, tags and your own collections.</p></div>
+          <div class="feat" style="view-timeline-name: --f5"><h3>Missing files</h3><p>Assets whose files are gone, in one list.</p></div>
+        </div>
       </div>
-      <p class="label">Planned</p>
-      <div class="feats later">
-        <div class="feat"><h3>Inspect</h3><p>USD layers, variants and materials.</p></div>
-        <div class="feat"><h3>Houdini import</h3><p>From a panel inside Houdini into SOPs or LOPs.</p></div>
-        <div class="feat"><h3>Turntables</h3><p>Thumbnails for 3D assets.</p></div>
+      <div class="planned">
+        <h3>Planned</h3>
+        <div class="rv"><h4>Inspect</h4><p>USD layers, variants and materials.</p></div>
+        <div class="rv"><h4>Houdini import</h4><p>From a panel inside Houdini into SOPs or LOPs.</p></div>
+        <div class="rv"><h4>Turntables</h4><p>Thumbnails for 3D assets.</p></div>
+        <div class="rv"><h4>Maya import</h4><p>From a panel inside Maya.</p></div>
+        <div class="rv"><h4>Blender import</h4><p>From a panel inside Blender.</p></div>
+        <div class="rv"><h4>Unreal import</h4><p>Into an Unreal Engine project.</p></div>
       </div>
     </div>
   </section>
 
-  <section id="download" class="dl">
-    <div class="wrap">
-      <div class="panel">
-        <h2>Download</h2>
-        <div class="plate">
-          <div class="name"><h3>Capsa</h3><span>0.1.0</span></div>
-          <dl class="facts"><div><dt>System</dt><dd>Windows 11</dd></div></dl>
-          <div class="actions">
-            <span class="btn off" role="link" aria-disabled="true" title="Not available yet">Download for Windows</span>
-            <a class="btn" href="https://github.com/Die-Werkstatt/Capsa#try-it">Run from source</a>
-          </div>
-        </div>
-      </div>
+  <section id="download" class="download">
+    <svg class="rv" viewBox="0 -12 50 62" aria-hidden="true"><rect width="50" height="10" fill="#4F8CFF"/><path d="M5 16V45H22M28 45H45V16" fill="none" stroke="#EDEDED" stroke-width="10"/></svg>
+    <h2 class="rv">Download</h2>
+    <p class="rv facts">Capsa 0.1.0 · Windows 11</p>
+    <div class="rv actions">
+      <span class="btn off" role="link" aria-disabled="true" title="Not available yet">Download for Windows</span>
+      <a class="btn" href="https://github.com/Die-Werkstatt/Capsa#try-it">Run from source</a>
     </div>
   </section>
 </main>
+
 <footer><div class="wrap"><span>Capsa for Houdini</span><span>Die Werkstatt</span></div></footer>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="lk" fill="none" stroke="#EDEDED" stroke-width="10"><rect width="50" height="10" fill="#4F8CFF" stroke="none"/><path d="M5 16V45H22M28 45H45V16"/><g transform="translate(68 0)"><path d="M40 5H5V45H40"/><g transform="translate(46 0)"><rect width="40" height="10" fill="#4F8CFF" stroke="none"/><path d="M5 16V50M35 16V50M5 27H35"/></g><path transform="translate(92 0)" d="M5 50V5H35V27H5"/><path transform="translate(138 0)" d="M40 5H5V27H35V45H0"/><g transform="translate(184 0)"><rect width="40" height="10" fill="#4F8CFF" stroke="none"/><path d="M5 16V50M35 16V50M5 27H35"/></g></g></g></defs></svg>
-
-<script>
-// Thumbnails are drawn as line art in the same strokes as the box: a diagram of the window, not a screenshot.
-(() => {
-  const art = {
-    Material: '<circle cx="50" cy="50" r="24"/><ellipse cx="50" cy="50" rx="24" ry="8"/><ellipse cx="50" cy="50" rx="9" ry="24"/>',
-    HDRI: '<rect x="18" y="32" width="64" height="36"/><path d="M18 56H82"/><circle cx="62" cy="46" r="5"/>',
-    Model: '<path d="M50 24L72 36V62L50 74L28 62V36Z"/><path d="M28 36L50 48L72 36M50 48V74"/>',
-    Texture: '<rect x="28" y="28" width="44" height="44"/><path d="M42.7 28V72M57.3 28V72M28 42.7H72M28 57.3H72"/>',
-    Sequence: '<rect x="34" y="26" width="34" height="34"/><rect x="30" y="32" width="34" height="34"/><rect x="26" y="38" width="34" height="34"/>',
-    Cache: '<rect x="30" y="40" width="7" height="7"/><rect x="46" y="30" width="7" height="7"/><rect x="60" y="44" width="7" height="7"/><rect x="40" y="56" width="7" height="7"/><rect x="56" y="62" width="7" height="7"/>'
-  };
-  const list = [["caustics", "Sequence"], ["chair", "Model"], ["concrete_031", "Material", 1], ["overcast_field_4k", "HDRI"],
-                ["fabric_045", "Material"], ["street_cache", "Cache"], ["decal_atlas", "Texture"], ["dusk_harbour_4k", "HDRI"]];
-  document.getElementById("tiles").innerHTML = list.map(([n, k, on]) =>
-    `<div class="t${on ? " on" : ""}"><svg viewBox="0 0 100 100"><g class="thumb">${art[k]}</g></svg><p>${n}</p><small>${k}</small></div>`).join("");
-  document.getElementById("info-thumb").innerHTML = `<g class="thumb">${art.Material}</g>`;
-
-  // Header rule appears once the page scrolls; the button fill grows from the pointer.
-  const top = document.querySelector(".top");
-  addEventListener("scroll", () => top.classList.toggle("scrolled", scrollY > 8), { passive: true });
-  document.querySelectorAll(".btn").forEach(b => b.addEventListener("pointerenter", e => {
-    const r = b.getBoundingClientRect();
-    b.style.setProperty("--x", (e.clientX - r.left) + "px"); b.style.setProperty("--y", (e.clientY - r.top) + "px");
-  }));
-
-  // Title: the word lifts out and the next one drops in, like the lid.
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const words = ["models", "textures", "HDRIs", "stages", "caches"];
-  const swap = document.getElementById("swap");
-  // Every word sits in the same grid cell, so the line keeps the width of the longest one.
-  swap.innerHTML = words.map((w, i) => `<span class="${i ? "wait" : ""}"${i ? ' aria-hidden="true"' : ""}>${w}</span>`).join("");
-  const spans = [...swap.children];
-  window.capsaWord = 0;
-  if (!reduce) setInterval(() => {
-    const cur = spans[window.capsaWord]; window.capsaWord = (window.capsaWord + 1) % words.length;
-    const next = spans[window.capsaWord];
-    cur.className = "out"; cur.setAttribute("aria-hidden", "true");
-    next.offsetWidth; next.className = ""; next.removeAttribute("aria-hidden");
-    setTimeout(() => { cur.className = "wait"; }, 460);
-  }, 3200);
-})();
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-// The box: open in the hero with assets circling it, closed at the download. It scrolls with whichever of the two
-// sections is nearer, so between them it is off screen rather than faded.
-(() => {
-  if (!window.THREE) return;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canvas = document.getElementById("stage");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-  camera.position.set(0, 0.8, 9);
-
-  const grid = new THREE.GridHelper(40, 80, 0x26262a, 0x161618);
-  grid.position.y = -1.6;
-  grid.material = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, vertexColors: true,
-    vertexShader: "varying vec3 vC; varying float vD; void main() { vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }",
-    fragmentShader: "varying vec3 vC; varying float vD; void main() { float a = 1.0 - smoothstep(9.0, 19.0, vD); gl_FragColor = vec4(vC, a * a); }"
-  });
-  scene.add(grid);
-
-  // The mark on its 5u grid: walls, base and lid as outlined blocks.
-  const u = 0.32, D = 5 * u, box = new THREE.Group();
-  function part(w, h, x, y, color, face) {
-    const g = new THREE.BoxGeometry(w * u, h * u, D), m = new THREE.Group();
-    m.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: face, depthWrite: false })));
-    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color })));
-    m.position.set(x * u, y * u, 0);
-    box.add(m); return m;
-  }
-  [[1, 3.4, -2, -0.8], [1, 3.4, 2, -0.8], [2.2, 1, -1.4, -2], [2.2, 1, 1.4, -2]].forEach(a => part(...a, 0xc9c9cc, 0.04));
-  const lid = part(5, 1, 0, 2, 0x4f8cff, 0.22), lidHome = lid.position.y;
-  box.rotation.set(0.38, -0.6, 0);
-  scene.add(box);
-
-  // Contents: five kinds of asset in grey lines; the one named in the title is drawn larger.
-  const mat = () => new THREE.LineBasicMaterial({ color: 0x8c8d94, transparent: true, opacity: 0.9 });
-  const edges = g => new THREE.LineSegments(new THREE.EdgesGeometry(g), mat());
-  const makers = [
-    () => edges(new THREE.DodecahedronGeometry(0.16)),
-    () => { const g = new THREE.Group(); g.add(edges(new THREE.PlaneGeometry(0.26, 0.26))); const p = [];
-            [-1, 1].forEach(k => { const o = k * 0.0433; p.push(new THREE.Vector3(o, -0.13, 0), new THREE.Vector3(o, 0.13, 0), new THREE.Vector3(-0.13, o, 0), new THREE.Vector3(0.13, o, 0)); });
-            g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(p), mat())); return g; },
-    () => { const g = new THREE.Group(); g.add(edges(new THREE.PlaneGeometry(0.42, 0.24)));
-            g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.21, -0.02, 0), new THREE.Vector3(0.21, -0.02, 0)]), mat())); return g; },
-    () => { const g = new THREE.Group(); [0, 1, 2].forEach(j => { const s = edges(new THREE.BoxGeometry(0.32, 0.03, 0.22)); s.position.y = j * 0.07; g.add(s); }); return g; },
-    () => { const g = new THREE.Group(); for (let j = 0; j < 6; j++) { const s = edges(new THREE.BoxGeometry(0.06, 0.06, 0.06)); s.position.set(Math.cos(j) * 0.11, Math.sin(j * 2.3) * 0.09, Math.sin(j) * 0.11); g.add(s); } return g; }
-  ];
-  const items = [], N = 15;
-  for (let n = 0; n < N; n++) {
-    const kind = n % 5, m = makers[kind]();
-    m.userData = { kind, a: (n / N) * Math.PI * 2, r: 1.7 + (n % 3) * 0.3, h: Math.sin(n * 1.7) * 0.45 - 0.35, spin: 0.3 + (n % 4) * 0.12, s: 1,
-                   inner: new THREE.Vector3(((n % 5) - 2) * 0.2, -0.45, ((n % 3) - 1) * 0.15) };
-    box.add(m); items.push(m);
-  }
-
-  const hero = document.querySelector(".hero"), dl = document.getElementById("download"), foot = document.querySelector("footer");
-  // World units per CSS pixel on the box's plane (camera 9 units away, 32° field of view).
-  const perPx = () => 2 * 9 * Math.tan(16 * Math.PI / 180) / innerHeight;
-
-  let wide = true;
-  function size() {
-    renderer.setSize(innerWidth, innerHeight, false);
-    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-    wide = innerWidth > 820;
-    box.scale.setScalar(wide ? 0.9 : 0.42);
-  }
-  addEventListener("resize", size); size();
-
-  const clock = new THREE.Clock(), pos = new THREE.Vector3(), up = new THREE.Vector3();
-  let lidE = 0, outE = 0;
-  const S = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
-  function frame() {
-    const t = clock.getElapsedTime();
-    // Pixels the anchor section sits away from its resting place; the box keeps the same distance.
-    const dTop = dl.getBoundingClientRect().top, atDl = wide && dTop < innerHeight;
-    const rest = Math.max(64, innerHeight - dl.offsetHeight - foot.offsetHeight);
-    const off = atDl ? dTop - rest : hero.getBoundingClientRect().top;
-    const shut = atDl ? S(1 - off / (innerHeight * 0.6)) : 0;
-    const intro = reduce ? 1 : S(t / 1.2);
-    lidE += (0.9 * intro * (1 - shut) - lidE) * 0.08;
-    outE += (intro * (1 - shut) - outE) * 0.06;
-    lid.position.y = lidHome + lidE;
-    box.position.set(wide ? 2.5 : 0, (wide ? (atDl ? 0.3 : 0.2) : 2.15) - off * perPx(), 0);
-    box.rotation.y = -0.6 + (reduce ? 0 : Math.sin(t * 0.3) * 0.12);
-    const orbit = reduce ? 0 : t * 0.08, k = S(outE);
-    items.forEach((m, n) => {
-      const d = m.userData;
-      pos.set(Math.cos(d.a + orbit) * d.r, d.h + Math.sin(t * 0.8 + n) * 0.05, Math.sin(d.a + orbit) * d.r * 0.55);
-      up.copy(d.inner); up.y = 2.4 * u;
-      if (k < 0.35) m.position.copy(d.inner).lerp(up, k / 0.35); else m.position.copy(up).lerp(pos, (k - 0.35) / 0.65);
-      d.s += ((d.kind === window.capsaWord ? 1.35 : 1) * (0.4 + 0.6 * k) - d.s) * 0.1;
-      m.scale.setScalar(d.s);
-      m.traverse(x => { if (x.material) x.material.opacity = (d.kind === window.capsaWord ? 1 : 0.55) * k; });
-      m.rotation.y = t * d.spin; m.rotation.x = t * d.spin * 0.6;
-    });
-    renderer.render(scene, camera);
-    requestAnimationFrame(frame);
-  }
-  frame();
-})();
-</script>
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs><g id="lockup" fill="none" stroke="#EDEDED" stroke-width="10"><rect width="50" height="10" fill="#4F8CFF" stroke="none"/><path d="M5 16V45H22M28 45H45V16"/><g transform="translate(68 0)"><path d="M40 5H5V45H40"/><g transform="translate(46 0)"><rect width="40" height="10" fill="#4F8CFF" stroke="none"/><path d="M5 16V50M35 16V50M5 27H35"/></g><path transform="translate(92 0)" d="M5 50V5H35V27H5"/><path transform="translate(138 0)" d="M40 5H5V27H35V45H0"/><g transform="translate(184 0)"><rect width="40" height="10" fill="#4F8CFF" stroke="none"/><path d="M5 16V50M35 16V50M5 27H35"/></g></g></g></defs></svg>
 </body>
 </html>

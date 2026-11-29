@@ -1,8 +1,8 @@
 # Capsa: Website
 
-One-page site with a hero, the library window, features and download. Open `index.html` in a browser; there is no build step.
+One-page site with a hero, the library, features and download. Open `index.html` in a browser; there is no build step. `site.css` holds the styles and motion, `site.js` the title's word swap and the library loop, `thumbs/` the thumbnails and their sources.
 
-A wireframe Capsa box floats over a perspective grid with your assets circling it. It scrolls away with the hero and comes back at the download section, where the lid closes. The asset type named in the title is drawn larger. The library section draws the Capsa window in line art.
+The Capsa mark sketches itself in the hero: guide lines, then outlines, then the colour inks in behind each outline. The library is two rows of thumbnails drifting in opposite directions; a hovered tile lifts. In Features the Capsa window stays pinned while the features scroll past, and each feature dims the rest of the window. Scroll effects are CSS scroll-driven animations: browsers without them, and visitors who ask for reduced motion, get the finished still page.
 
 Blue is used only where the app uses it: the lids and the selected tile.
 
@@ -20,7 +20,6 @@ The folder is self-contained, so nothing outside `docs/website` is published.
 
 ## Dependencies
 
-- three.js r128 from cdnjs
 - Barlow, IBM Plex Sans and IBM Plex Mono from Google Fonts
 
 ## Placeholders
