@@ -16,7 +16,7 @@ Decisions and checks that the first features wait for.
 
 Phase 1, one pull request per item, in this order.
 
-- [ ] Keep the index current when files change (#18)
+- [x] Keep the index current when files change (#18)
 
 ## Later
 

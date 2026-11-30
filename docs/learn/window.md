@@ -10,7 +10,7 @@
 - **Grid:** the assets of the chosen group as tiles with thumbnail, name and kind. Above it: a slider for the tile size, a button that switches to a list (one row per asset, with its size) and back, and the sort order. Recent puts the asset a scan found last first, and among assets found together the newest file, Name sorts by name with numbers in number order (`metal_2` before `metal_10`), Size puts the largest first.
 - **Details:** the selected asset: preview, name with its star, type, size, date and path, its tags, then Copy path and Show in Explorer.
 
-The gear in the title bar opens **Settings**, a sheet from the right. It lists the library folders with their asset counts. Add folder opens the system's folder dialog, adds the folder and scans. Rescan all scans every folder, as `uv run capsa scan` does. While a scan runs, a blue line travels along the bottom of the title bar. `Esc` closes the sheet.
+The gear in the title bar opens **Settings**, a sheet from the right. It lists the library folders with their asset counts. Add folder opens the system's folder dialog, adds the folder and scans. Rescan all scans every folder, as `uv run capsa scan` does. Capsa also does this once on every start, after the grid has appeared from the index, so files added, changed or deleted since last time show up without a click. If a scan fails, a short message says so. While a scan runs, a blue line travels along the bottom of the title bar. `Esc` closes the sheet.
 
 Typing in the search box narrows the grid and the counts. `Ctrl K` jumps to the search box. Clicking a tile selects it; the selection is the blue bar above it. The star on a tile (shown on hover) or `F` adds the asset to Favourites. `+ tag` or `T` adds a tag; clicking a tag removes it.
 
@@ -33,7 +33,7 @@ The window is a small web page shown by Windows' own browser engine, WebView2, t
 |---|---|
 | `app.js` | The sidebar, the grid, sorting, the shortcuts. Keeps the assets of the last search. |
 | `details.js` | The details panel and its tags. |
-| `sheet.js` | The settings sheet. After a rescan it sends a `rescanned` event, and `app.js` searches again. |
+| `sheet.js` | The settings sheet, and `rescan`, which `app.js` also calls once on start. After a rescan it sends a `rescanned` event, and `app.js` searches again. |
 | `frame.js` | Moving the window by its title bar and resizing it by its edges. |
 | `ui.js` | Pieces the others share: buttons, icons, sizes, the toast, the right-click menu, Copy path, Show in Explorer. |
 
@@ -51,11 +51,25 @@ That line runs `Api.search("metal")` in Python and waits for the answer: a list 
 
 These calls do not go over the network. pywebview does start a small web server on `127.0.0.1` to hand WebView2 the page files; Capsa has no server of its own. The page cannot reach anything `Api` does not offer.
 
-`Api` has twenty methods: `search`, `thumbnail`, `show_in_explorer`, `set_favourite`, `add_tag`, `remove_tag`, `collections`, `create_collection`, `delete_collection`, `add_to_collection`, `remove_from_collection`, `folders`, `add_folder`, `rescan`, `minimize`, `toggle_maximize`, `native_frame`, `begin_drag`, `resize` and `close`.
+`Api` has twenty-two methods: `search`, `thumbnail`, `show_in_explorer`, `set_favourite`, `add_tag`, `remove_tag`, `collections`, `create_collection`, `delete_collection`, `add_to_collection`, `remove_from_collection`, `folders`, `add_folder`, `rescan`, `minimize`, `toggle_maximize`, `view`, `save_view`, `native_frame`, `begin_drag`, `resize` and `close`.
 
-pywebview runs every call in a thread of its own. A scan can take a while, and the window stays usable meanwhile: the page only waits for the answer of `rescan` to hide the scan line and fetch the assets again. Thumbnails that are still loading wait until the scan ends: both make thumbnails, and two threads writing the same file at once would clash. A lock (`threading.Lock`) lets one in at a time.
+pywebview runs every call in a thread of its own. A scan can take a while, and the window stays usable meanwhile: the page only waits for the answer of `rescan` to hide the scan line and fetch the assets again. Thumbnails that are still loading, including those of the first grid, wait until the scan ends: both make thumbnails, and two threads writing the same file at once would clash. A lock (`threading.Lock`) lets one in at a time.
 
 The sidebar needs no method of its own. `search("")` already gives every asset with its kind, and `app.js` sorts them into groups and counts them.
+
+## The remembered view
+
+The sort order, the tile size and grid or list come back when you open Capsa again. They are saved in `view.json` in the data folder, next to the index. It is a small **JSON** file:
+
+```json
+{"sort": "name", "tile": 220, "list": true}
+```
+
+The page cannot keep this itself. `open_window` starts pywebview in its default private mode, which stores nothing between sessions, so `localStorage` is empty at every start. The page asks Python instead: `Api.view()` when it opens, before the first search, so the grid is drawn once and already in the saved view; `Api.save_view(view)` after a change (choosing a sort, switching grid or list, letting go of the slider).
+
+Both methods check the values. `sort` must be Recent, Name or Size, `tile` a whole number from 100 to 260, `list` true or false. A missing file, a damaged one or a wrong value gives the default for that setting (Recent, 160, grid), and the window still opens. Saving writes `view.tmp` first and then renames it to `view.json`, so a crash in the middle never leaves half a file.
+
+The selected group and the search text are not remembered.
 
 ## Copy path and Show in Explorer
 
@@ -99,6 +113,5 @@ Both ways, Python stops the window at 720 by 480 px, and a maximised window hide
 ## What it does not do yet
 
 - The scan line shows that a scan runs, not how far it is.
-- Sort, tile size and list or grid are forgotten when the window closes.
 - Maximise is tracked by the button alone: double-clicking the title bar or snapping the window does not update it.
 - On Linux the window moves and resizes step by step and does not snap.

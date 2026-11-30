@@ -11,7 +11,7 @@ from webview.window import FixPoint
 
 from capsa.index import Index
 from capsa.library import INDEX_NAME, refresh
-from capsa.window import MIN_SIZE, PAGE, Api
+from capsa.window import DEFAULT_VIEW, MIN_SIZE, PAGE, VIEW_NAME, Api
 
 
 def library_with_one_image(tmp_path: Path) -> Path:
@@ -283,3 +283,29 @@ def test_native_frame_only_on_windows(monkeypatch):
     assert Api(Path("unused")).native_frame() is False
     monkeypatch.setattr(sys, "platform", "win32")
     assert Api(Path("unused")).native_frame() is True
+
+
+def test_view_round_trip(tmp_path):
+    api = api_for(tmp_path)
+    api.save_view({"sort": "name", "tile": 220, "list": True})
+    assert api.view() == {"sort": "name", "tile": 220, "list": True}
+    assert not (tmp_path / "data" / "view.tmp").exists()
+
+
+def test_view_defaults_without_a_file(tmp_path):
+    assert api_for(tmp_path).view() == DEFAULT_VIEW
+
+
+def test_view_defaults_on_junk_json(tmp_path):
+    api = api_for(tmp_path)
+    (tmp_path / "data" / VIEW_NAME).write_text("{not json", encoding="utf-8")
+    assert api.view() == DEFAULT_VIEW
+
+
+def test_view_ignores_unknown_and_out_of_range_values(tmp_path):
+    api = api_for(tmp_path)
+    api.save_view({"sort": "date", "tile": 999, "list": "yes", "colour": "red"})
+    assert api.view() == DEFAULT_VIEW
+    api.save_view({"sort": "size", "tile": True, "list": True})
+    assert api.view() == {"sort": "size", "tile": 160, "list": True}
+    assert "colour" not in (tmp_path / "data" / VIEW_NAME).read_text(encoding="utf-8")

@@ -7,6 +7,7 @@ No web server of our own: pywebview passes the calls between JavaScript and Pyth
 
 import base64
 import ctypes
+import json
 import mimetypes
 import subprocess
 import sys
@@ -23,6 +24,13 @@ from capsa.thumbnails import make_thumbnail
 
 PAGE = Path(__file__).parent / "web" / "index.html"
 MIN_SIZE = (720, 480)  # in logical pixels, as the page measures them
+
+# The view the window remembers. The sort names and the tile range are the ones
+# in index.html and app.js.
+VIEW_NAME = "view.json"
+SORTS = ("recent", "name", "size")
+TILE_SIZES = range(100, 261)
+DEFAULT_VIEW = {"sort": "recent", "tile": 160, "list": False}
 
 # What Windows' own title bar and borders send when pressed: the message, and the
 # hit-test code naming the part (WinUser.h, documented under WM_NCHITTEST).
@@ -148,6 +156,22 @@ class Api:
         else:
             subprocess.Popen(["xdg-open", str(Path(path).parent)])
 
+    def view(self) -> dict:
+        """The saved sort, tile size and list or grid. The defaults for a missing or bad file."""
+        try:
+            saved = json.loads((self._data / VIEW_NAME).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return dict(DEFAULT_VIEW)
+        return _valid_view(saved)
+
+    def save_view(self, view: dict) -> None:
+        """Write the view to the data folder; what is not valid is saved as the default."""
+        # A temp file first, so a crash mid-write cannot leave half a view.json.
+        target = self._data / VIEW_NAME
+        temp = target.with_suffix(".tmp")
+        temp.write_text(json.dumps(_valid_view(view)), encoding="utf-8")
+        temp.replace(target)
+
     def minimize(self) -> None:
         self._window.minimize()
 
@@ -227,6 +251,21 @@ class Api:
 
     def close(self) -> None:
         self._window.destroy()
+
+
+def _valid_view(saved: object) -> dict:
+    """The known keys of `saved` with valid values; the default for every other one."""
+    view = dict(DEFAULT_VIEW)
+    if not isinstance(saved, dict):
+        return view
+    if saved.get("sort") in SORTS:
+        view["sort"] = saved["sort"]
+    tile = saved.get("tile")
+    if type(tile) is int and tile in TILE_SIZES:
+        view["tile"] = tile
+    if type(saved.get("list")) is bool:
+        view["list"] = saved["list"]
+    return view
 
 
 def open_window(data: Path) -> None:
