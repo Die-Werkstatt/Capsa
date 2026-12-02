@@ -27,3 +27,9 @@ The last one opens the window.
 ```sh
 uv run pytest -q
 ```
+
+## Licence
+
+Apache License 2.0: see [`LICENSE`](LICENSE). A copy or fork keeps the
+attribution in [`NOTICE`](NOTICE). The name Capsa and its logo are not licensed
+for use by forks.

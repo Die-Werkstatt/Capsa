@@ -171,3 +171,9 @@ One entry per non-obvious choice. Newest at the bottom.
 **Why:** `open_window` starts pywebview with its default `private_mode=True`, which stores nothing between sessions (https://pywebview.flowrl.com/api/, `webview.start`), so `localStorage` would be empty at every start. The data folder already holds Capsa's other files.
 **Alternatives:** `localStorage` with `private_mode=False` and a `storage_path`: one more window option to know, and the setting lives in the browser engine's profile, outside Capsa's data folder. A table in the index: the view is not about assets, and a rebuilt index would lose it.
 **Trade-off:** Two more `Api` methods and one more file. Two Capsa windows open at once would overwrite each other's view.
+
+## 2026-12-02: Capsa is public under the Apache License 2.0
+**Decision:** The repository stays public. Capsa is licensed under Apache-2.0 (`LICENSE`), with a `NOTICE` file naming Sandro and the bundled IBM Plex fonts (#8, Sandro's card).
+**Why:** Sandro wants anyone to be able to fork Capsa as long as they credit him. Apache-2.0 section 4 makes every redistribution keep the copyright, the licence and the `NOTICE` text, and mark changed files. Section 6 grants no right to the name or logo. OpenImageIO uses the same licence and USD's is based on it.
+**Alternatives:** MIT: attribution is only the copyright line, easily buried. GPL-3.0: forks would also have to stay open source, stricter than wanted. Creative Commons BY: Creative Commons recommends against it for software.
+**Trade-off:** A fork may be closed source and sold, as long as it credits Capsa. A future Blender add-on (#54) must be GPL-3.0-or-later for the Blender Extensions Platform. Apache-2.0 code can be included in a GPLv3 work, so only the add-on's own folder would carry the GPL.

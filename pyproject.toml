@@ -3,6 +3,8 @@ name = "capsa"
 version = "0.1.0"
 description = "Asset library for VFX/3D"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.13"
 dependencies = [
     "openimageio>=3.2.2.0",
