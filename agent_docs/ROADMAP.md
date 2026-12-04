@@ -8,7 +8,7 @@ of `docs/BRIEF.md`, section 4.
 
 Decisions and checks that the first features wait for.
 
-- [ ] Decide whether Capsa is public, and its licence (#8)
+- [x] Decide whether Capsa is public, and its licence (#8)
 - [ ] Set the template answers (#19)
 - [ ] Choose one font (#12)
 

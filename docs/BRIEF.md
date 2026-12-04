@@ -44,7 +44,7 @@ It is also a **learning project**: the goal is not only a working tool, but for 
 - Not a cloud store or marketplace; files stay where they are on my drives.
 - Never moves, renames or rewrites my files. Capsa only reads them and keeps its own index.
 - Not multi-user.
-- Not distributed publicly or sold.
+- Not sold. The source is public under the Apache License 2.0 (#8).
 
 ---
 
