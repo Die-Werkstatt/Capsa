@@ -55,8 +55,9 @@ def test_texture_set_folder_is_one_material(assets: dict[str, Asset]):
     assert metal.name == "metal_053B"
     assert metal.kind == Kind.MATERIAL
     assert len(metal.files) == 12
-    # The preview picture that came with the download, not one of the maps.
-    assert metal.cover.name == "Metal053B.png"
+    # The colour map, not the preview picture that came with the download:
+    # every material is drawn from its maps (spheres.py).
+    assert metal.cover.name == "Metal053B_4K-PNG_Color.png"
 
 
 def test_material_without_preview_shows_its_color_map(assets: dict[str, Asset]):

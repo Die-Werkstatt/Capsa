@@ -1,6 +1,8 @@
 // The catalogue: asks Python for assets (window.pywebview.api.search) and shows them as
 // a sidebar of groups, a grid of tiles and the details of the selected asset.
 // Thumbnails load one by one after the tiles are drawn, so the grid appears at once.
+// A material then shows its colour map as a disc with a pulsing dot until Python has
+// drawn its sphere (spheres.py), one material at a time.
 
 import { drawDetails } from "./details.js";
 import { openSheet, rescan } from "./sheet.js";
@@ -39,6 +41,7 @@ let order = "recent";
 let list = false; // list rows instead of the grid
 let drawn = 0; // which drawing the tiles belong to, so an old thumbnail loop stops
 const thumbnails = new Map(); // cover path -> data URL, or null when it cannot be read
+const spheres = new Map(); // material path -> data URL, or null when it has no readable map
 
 const WEEK = 7 * 24 * 60 * 60; // seconds
 
@@ -177,6 +180,13 @@ function tile(asset) {
   element.dataset.path = asset.path;
   const picture = document.createElement("div");
   picture.className = asset.path === selected ? "picture on" : "picture";
+  if (asset.kind === "material" && !spheres.has(asset.path)) {
+    picture.classList.add("drawing");
+    picture.setAttribute("aria-busy", "true");
+    const disc = document.createElement("span");
+    disc.className = "disc";
+    picture.append(disc);
+  }
   showThumbnail(picture, asset);
   picture.append(star(asset, toggleFavourite));
   const name = document.createElement("span");
@@ -192,9 +202,22 @@ function tile(asset) {
   return element;
 }
 
+// The best picture so far: the sphere, else the cover (on the disc while the sphere is drawn).
+function picture(asset) {
+  return spheres.get(asset.path) || thumbnails.get(asset.cover);
+}
+
 function showThumbnail(element, asset) {
-  const url = thumbnails.get(asset.cover);
-  if (url) element.style.backgroundImage = `url("${url}")`;
+  const disc = element.querySelector(".disc");
+  const url = picture(asset);
+  if (url) (disc || element).style.backgroundImage = `url("${url}")`;
+}
+
+function showSphere(element, asset) {
+  element.classList.remove("drawing");
+  element.removeAttribute("aria-busy");
+  element.querySelector(".disc")?.remove();
+  showThumbnail(element, asset);
 }
 
 async function loadThumbnails(ask) {
@@ -207,12 +230,21 @@ async function loadThumbnails(ask) {
     showThumbnail(element.firstChild, asset);
     if (asset.path === selected) showThumbnail(document.querySelector("#details .preview"), asset);
   }
+  for (const element of grid.children) {
+    const asset = assets.find((a) => a.path === element.dataset.path);
+    if (asset.kind !== "material" || spheres.has(asset.path)) continue;
+    const url = await window.pywebview.api.sphere(asset.path);
+    spheres.set(asset.path, url);
+    if (ask !== drawn) return;
+    showSphere(element.firstChild, asset);
+    if (asset.path === selected) showThumbnail(document.querySelector("#details .preview"), asset);
+  }
 }
 
 
 function showDetails() {
   const asset = assets.find((a) => a.path === selected);
-  drawDetails(asset, asset && thumbnails.get(asset.cover), toggleFavourite);
+  drawDetails(asset, asset && picture(asset), toggleFavourite);
 }
 
 async function toggleFavourite(asset) {
@@ -343,6 +375,7 @@ document.getElementById("close").onclick = () => window.pywebview.api.close();
 
 window.addEventListener("rescanned", () => {
   thumbnails.clear(); // a changed file has a new thumbnail under the same cover path
+  spheres.clear();
   find(search.value);
 });
 

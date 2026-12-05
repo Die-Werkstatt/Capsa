@@ -62,6 +62,20 @@ def test_thumbnail_is_a_jpeg_data_url(tmp_path):
     assert base64.b64decode(url[len(prefix) :])[:2] == b"\xff\xd8"
 
 
+def test_sphere_is_a_jpeg_data_url(tmp_path):
+    api = api_for(tmp_path)
+    folder = tmp_path / "library" / "wall"
+    folder.mkdir()
+    for name in ("Wall_Color.png", "Wall_Roughness.png"):
+        image = oiio.ImageBuf(oiio.ImageSpec(8, 8, 3, "float"))
+        image.set_pixels(oiio.ROI(0, 8, 0, 8), np.full((8, 8, 3), 0.5, dtype=np.float32))
+        assert image.write(str(folder / name), "uint8"), image.geterror()
+    api.rescan()
+    url = api.sphere(str(folder))
+    assert url.startswith("data:image/jpeg;base64,")
+    assert api.sphere(str(tmp_path / "library" / "chair.obj")) is None
+
+
 def test_unreadable_cover_gives_no_thumbnail(tmp_path):
     junk = tmp_path / "junk.rat"
     junk.write_bytes(b"junk")
