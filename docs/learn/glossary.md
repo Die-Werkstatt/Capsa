@@ -8,6 +8,8 @@ Every technical term used in Capsa, in plain language. Alphabetical.
 
 **Bridge:** pywebview's link between the page's JavaScript and Python. `window.pywebview.api.search("metal")` in JavaScript runs `Api.search("metal")` in Python and hands back the answer.
 
+**Camel case:** writing words together with a capital at the start of each, as in `WoodColor` or `metalPlates`.
+
 **Cache:** files Capsa made and can make again, kept so the work is done once. Deleting the cache loses nothing.
 
 **Catalogue:** Capsa's main view: the sidebar of groups, the grid of tiles and the details of the selected asset.
@@ -44,6 +46,8 @@ Every technical term used in Capsa, in plain language. Alphabetical.
 
 **JSON:** a plain-text way to write down values: `{"sort": "name", "tile": 220}`. Names in quotes, then a value: text, number, true or false, a list or another group. Python's `json` module reads and writes it. `view.json` is one.
 
+**Key (of a map):** the words of a map's file name before the word that names the map: `brick_wall` in `brick_wall_rough_2k.jpg`. Maps in one folder with the same key are one texture set.
+
 **Library root:** a folder you point Capsa at. Everything inside it belongs to the library.
 
 **Linear and sRGB:** two ways to store brightness. Linear stores the amount of light, which is what a renderer computes with. sRGB stores what a screen expects. Showing linear values unconverted looks too dark.
@@ -53,6 +57,8 @@ Every technical term used in Capsa, in plain language. Alphabetical.
 **Image sequence:** one image per frame, numbered: `caustics_1001.png`, `caustics_1002.png` and so on. Written `caustics_####.png`; Houdini writes `caustics_$F4.png`.
 
 **Lockfile (`uv.lock`):** the exact version of every dependency, written by uv. Like caching a simulation to disk: everybody who opens the project gets the same result, not whatever is newest that day.
+
+**Map:** one image of a material that holds one property of the surface: colour, roughness, normal, height and so on.
 
 **MIME type:** the label a server sends with a file to say what it is, such as `text/javascript` or `image/jpeg`. The browser trusts the label, not the file name.
 
