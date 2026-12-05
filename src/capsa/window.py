@@ -18,6 +18,7 @@ from pathlib import Path
 import webview
 from webview.window import FixPoint
 
+from capsa.assets import group
 from capsa.index import Index
 from capsa.library import INDEX_NAME, THUMBNAILS_NAME, refresh
 from capsa.scanner import scan
@@ -151,10 +152,12 @@ class Api:
 
     def sphere(self, path: str) -> str | None:
         """A material drawn as a lit sphere from its maps, as a data URL. None without maps."""
-        folder = Path(path)
-        # A material is the files directly in its folder (assets.group), read fresh
-        # from the disk: the sphere's cache name follows the maps' sizes and dates.
-        files = [record for record in scan(folder).files if record.path.parent == folder]
+        # The material's files, grouped again from its folder as a scan does: read
+        # fresh, the sphere's cache name follows the maps' sizes and dates.
+        material = Path(path)
+        folder = material if material.is_dir() else material.parent
+        records = [record for record in scan(folder).files if record.path.parent == folder]
+        files = next((list(a.files) for a in group(records) if a.path == material), [])
         with self._spheres:
             drawn = make_sphere(files, self._data / THUMBNAILS_NAME)
         return _jpeg_url(drawn)
