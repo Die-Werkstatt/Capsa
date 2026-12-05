@@ -112,6 +112,12 @@ main { min-width: 0; min-height: 0; overflow: auto; scrollbar-gutter: stable; pa
 /* The selection lid: a blue bar lifted one gap above the picture, as on the mark. */
 .tile .picture::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 4px; background: var(--lid); opacity: 0; transition: opacity .12s; }
 .tile .picture.on::before { opacity: 1; }
+/* A material whose sphere is being drawn: its colour map on a disc the size of the sphere
+   (spheres.RADIUS), and a pulsing dot. */
+.tile .picture .disc { position: absolute; inset: 6%; border-radius: 50%; background: center / cover no-repeat; }
+.tile .picture.drawing::after { content: ""; position: absolute; left: 8px; bottom: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--lid); animation: drawing 1.2s ease-in-out infinite alternate; }
+@keyframes drawing { from { opacity: .25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tile .picture.drawing::after { animation: none; } }
 .tile .name { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile .kind { margin-top: -6px; font-size: 11.5px; color: var(--low); }
 .tile .size { display: none; }
@@ -129,6 +135,7 @@ main { min-width: 0; min-height: 0; overflow: auto; scrollbar-gutter: stable; pa
 .grid.list .tile { flex-direction: row; align-items: center; gap: 14px; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .grid.list .picture { width: 34px; flex: 0 0 34px; }
 .grid.list .picture::before { top: 0; bottom: 0; left: -12px; right: auto; width: 3px; height: auto; }
+.grid.list .picture.drawing::after { left: 2px; bottom: 2px; width: 4px; height: 4px; }
 .grid.list .name { flex: 1; }
 .grid.list .kind { margin: 0; width: 110px; }
 .grid.list .size { display: block; width: 80px; text-align: right; font: 11px var(--mono); color: var(--low); }

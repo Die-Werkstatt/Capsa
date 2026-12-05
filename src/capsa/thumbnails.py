@@ -78,16 +78,23 @@ def make_thumbnail(source: Path, cache: Path) -> Path | None:
     if source_suffix(source) in LINEAR_SUFFIXES:
         small = oiio.ImageBufAlgo.colorconvert(small, "linear", "sRGB")
 
-    # Write under another name first: a crash must not leave half a file that
-    # the next call would take for a finished thumbnail.
-    cache.mkdir(parents=True, exist_ok=True)
-    part = target.with_suffix(".part.jpg")
-    if small.has_error or not small.write(str(part), "uint8"):
+    if small.has_error or not save_jpeg(small, target):
         log.warning("No thumbnail for %s: %s", source, small.geterror())
-        part.unlink(missing_ok=True)
         return None
-    os.replace(part, target)
     return target
+
+
+def save_jpeg(image: oiio.ImageBuf, target: Path) -> bool:
+    """Write `image` as `target`, a JPEG. False when it could not be written."""
+    # Write under another name first: a crash must not leave half a file that
+    # the next call would take for a finished one.
+    target.parent.mkdir(parents=True, exist_ok=True)
+    part = target.with_suffix(".part.jpg")
+    if not image.write(str(part), "uint8"):
+        part.unlink(missing_ok=True)
+        return False
+    os.replace(part, target)
+    return True
 
 
 def image_size(source: Path) -> tuple[int, int] | None:

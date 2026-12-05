@@ -20,6 +20,8 @@ from webview.window import FixPoint
 
 from capsa.index import Index
 from capsa.library import INDEX_NAME, THUMBNAILS_NAME, refresh
+from capsa.scanner import scan
+from capsa.spheres import make_sphere
 from capsa.thumbnails import make_thumbnail
 
 PAGE = Path(__file__).parent / "web" / "index.html"
@@ -47,6 +49,8 @@ class Api:
         # A rescan and the page's thumbnail calls run in different threads and can
         # make the same thumbnail at once. They take turns.
         self._thumbnails = threading.Lock()
+        # One sphere at a time: each reads several 4k maps into memory.
+        self._spheres = threading.Lock()
 
     # pywebview runs each call in its own thread, and an SQLite connection belongs
     # to the thread that opened it, so every call opens the index for itself.
@@ -143,9 +147,17 @@ class Api:
         """The thumbnail of a cover image as a data URL the page can show."""
         with self._thumbnails:
             path = make_thumbnail(Path(cover), self._data / THUMBNAILS_NAME)
-        if path is None:
-            return None
-        return "data:image/jpeg;base64," + base64.b64encode(path.read_bytes()).decode()
+        return _jpeg_url(path)
+
+    def sphere(self, path: str) -> str | None:
+        """A material drawn as a lit sphere from its maps, as a data URL. None without maps."""
+        folder = Path(path)
+        # A material is the files directly in its folder (assets.group), read fresh
+        # from the disk: the sphere's cache name follows the maps' sizes and dates.
+        files = [record for record in scan(folder).files if record.path.parent == folder]
+        with self._spheres:
+            drawn = make_sphere(files, self._data / THUMBNAILS_NAME)
+        return _jpeg_url(drawn)
 
     def show_in_explorer(self, path: str) -> None:
         """Open the folder that holds `path` in the system file manager."""
@@ -251,6 +263,12 @@ class Api:
 
     def close(self) -> None:
         self._window.destroy()
+
+
+def _jpeg_url(path: Path | None) -> str | None:
+    if path is None:
+        return None
+    return "data:image/jpeg;base64," + base64.b64encode(path.read_bytes()).decode()
 
 
 def _valid_view(saved: object) -> dict:
