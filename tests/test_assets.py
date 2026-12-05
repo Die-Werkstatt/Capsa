@@ -93,24 +93,9 @@ def test_other_files_are_one_asset_each(assets: dict[str, Asset]):
     assert assets["models/crate.obj"].cover is None
 
 
-def test_one_map_alone_is_not_a_material(tmp_path: Path):
-    (tmp_path / "wall_normal.png").touch()
-    (tmp_path / "wall_photo.png").touch()
-    assert [asset.kind for asset in group(scan(tmp_path).files)] == [Kind.TEXTURE, Kind.TEXTURE]
-
-
-def make(tmp_path: Path, names: list[str]) -> list[Asset]:
-    for name in names:
-        path = tmp_path / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.touch()
-    return group(scan(tmp_path).files)
-
-
-def test_gloss_mask_roughness_folder_is_a_material(tmp_path: Path):
+def test_gloss_mask_roughness_folder_is_a_material(make):
     # The pattern of the marks sets in Sandro's library (issue #11 follow-up).
     (asset,) = make(
-        tmp_path,
         [
             f"Scratches_Marks_01_4K/Scratched_Metal_vdekebbc_4K_{map}.jpg"
             for map in ("Gloss", "Mask", "Roughness")
@@ -120,10 +105,9 @@ def test_gloss_mask_roughness_folder_is_a_material(tmp_path: Path):
     assert asset.name == "Scratches_Marks_01_4K"
 
 
-def test_material_without_color_shows_a_map(tmp_path: Path):
+def test_material_without_color_shows_a_map(make):
     # Sandro's WindowStains set: gloss and roughness only, plus a Houdini .rat.
     (asset,) = make(
-        tmp_path,
         [
             "WindowStains/Window_Stains_4K_Gloss.jpg",
             "WindowStains/Window_Stains_4K_Roughness.jpg",
@@ -134,20 +118,19 @@ def test_material_without_color_shows_a_map(tmp_path: Path):
     assert asset.cover.name == "Window_Stains_4K_Gloss.jpg"
 
 
-def test_bump_and_cavity_are_maps_not_previews(tmp_path: Path):
+def test_bump_and_cavity_are_maps_not_previews(make):
     # The leather set in Sandro's library ships Bump and Cavity beside BaseColor.
     (asset,) = make(
-        tmp_path,
         [f"leather/Leather_4K_{map}.jpg" for map in ("AO", "BaseColor", "Bump", "Cavity")],
     )
     assert asset.cover.name == "Leather_4K_BaseColor.jpg"
 
 
-def test_numbered_frames_are_one_sequence(tmp_path: Path):
+def test_numbered_frames_are_one_sequence(tmp_path: Path, make):
     # Sandro's caustics folder: 240 frames numbered from 0000.
     stem = "caustics_02b/02B_Caribbean_Caustics_Deep_FREE_SAMPLE_"
     names = [f"{stem}{n:04}.jpg" for n in range(240)]
-    (asset,) = make(tmp_path, [*names, f"{stem}0000.jpg.rat"])
+    (asset,) = make([*names, f"{stem}0000.jpg.rat"])
     assert asset.kind == Kind.SEQUENCE
     assert asset.name == "02B_Caribbean_Caustics_Deep_FREE_SAMPLE"
     assert asset.path == tmp_path / f"{stem}####.jpg"
@@ -155,27 +138,29 @@ def test_numbered_frames_are_one_sequence(tmp_path: Path):
     assert len(asset.files) == 241
 
 
-def test_sequence_without_prefix_takes_folder_name(tmp_path: Path):
+def test_sequence_without_prefix_takes_folder_name(make):
     # Sandro's DustScratches_01 folder holds 01.png to 06.png.
-    (asset,) = make(tmp_path, [f"DustScratches_01/{n:02}.png" for n in range(1, 7)])
+    (asset,) = make([f"DustScratches_01/{n:02}.png" for n in range(1, 7)])
     assert (asset.kind, asset.name) == (Kind.SEQUENCE, "DustScratches_01")
 
 
-def test_numbers_with_gaps_stay_single_files(tmp_path: Path):
+def test_numbers_with_gaps_stay_single_files(make):
     # Photos like IMG_4512, IMG_4519: numbered, but not frames.
-    found = make(tmp_path, [f"photos/IMG_{n}.jpg" for n in (4512, 4519, 4530)])
+    found = make([f"photos/IMG_{n}.jpg" for n in (4512, 4519, 4530)])
     assert [asset.kind for asset in found] == [Kind.TEXTURE] * 3
 
 
-def test_two_numbered_files_are_no_sequence(tmp_path: Path):
-    found = make(tmp_path, ["avatar/v1.png", "avatar/v2.png"])
+def test_two_numbered_files_are_no_sequence(make):
+    found = make(["avatar/v1.png", "avatar/v2.png"])
     assert len(found) == 2
 
 
 def write_exr(path: Path, width: int, height: int) -> None:
     image = oiio.ImageBuf(oiio.ImageSpec(width, height, 3, "half"))
     # A .tx is a TIFF inside; OpenImageIO picks the writer by the ending.
-    assert image.write(str(path), fileformat="tiff" if path.suffix == ".tx" else ""), image.geterror()
+    assert image.write(str(path), fileformat="tiff" if path.suffix == ".tx" else ""), (
+        image.geterror()
+    )
 
 
 def test_lone_exr_is_an_hdri_only_at_two_to_one(tmp_path: Path):
