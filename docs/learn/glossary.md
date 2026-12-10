@@ -52,6 +52,8 @@ Every technical term used in Capsa, in plain language. Alphabetical.
 
 **Image sequence:** one image per frame, numbered: `caustics_1001.png`, `caustics_1002.png` and so on. Written `caustics_####.png`; Houdini writes `caustics_$F4.png`.
 
+**Metalness:** a map that says where a material is metal (white) and where not (black). Metal mirrors its surroundings tinted by its colour; everything else shows its colour and mirrors only a little.
+
 **Lockfile (`uv.lock`):** the exact version of every dependency, written by uv. Like caching a simulation to disk: everybody who opens the project gets the same result, not whatever is newest that day.
 
 **MIME type:** the label a server sends with a file to say what it is, such as `text/javascript` or `image/jpeg`. The browser trusts the label, not the file name.
@@ -62,13 +64,21 @@ Every technical term used in Capsa, in plain language. Alphabetical.
 
 **OpenImageIO:** the library that reads and writes image files, the one behind `oiiotool` and `iconvert`. Capsa's first dependency.
 
+**Normal map:** a texture whose red, green and blue say which way the surface faces at each point. It makes a flat surface look bumpy under light without changing its shape. OpenGL and DirectX normal maps differ in the direction of green.
+
+**numpy:** a Python library for calculating with whole grids of numbers at once, such as every pixel of a picture. Capsa draws its spheres with it.
+
 **Package:** a folder of Python code that can be imported by name. `src/capsa/` is the `capsa` package.
 
 **pytest:** the program that runs the tests. A test is a small script that checks one behaviour and fails loudly when the behaviour changes.
 
+**Roughness:** a map that says how rough the surface is: black is a mirror, white is matte. Gloss maps store the opposite.
+
 **ruff:** the program that checks Python code for mistakes and formats it the same way everywhere.
 
 **Texture set:** the maps of one material that belong together: colour, roughness, normal and so on.
+
+**Shading:** working out how bright each point of a surface looks, from its direction, its maps and the lights.
 
 **SQLite:** a database that is a single file and needs no server. It comes with Python.
 

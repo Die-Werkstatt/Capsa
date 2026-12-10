@@ -32,7 +32,7 @@ Houdini writes `goegap_4k.exr.rat` beside `goegap_4k.exr`. That is the same pict
 
 Every asset can have a **cover**, the picture shown on its tile.
 
-- Material: the picture in the folder that is not a map, such as the `Metal053B.png` preview that ambientCG ships. If there is none, the colour map. A set without colour, like window stains made of gloss and roughness, shows its first map.
+- Material: the colour map. A set without colour, like window stains made of gloss and roughness, shows its first map. The window shows this cover only until it has drawn the material as a sphere ([spheres.md](spheres.md)); a preview picture that came with the download is not used.
 - A texture or HDRI: the file itself.
 - A model, or a lone `.rat`: none yet.
 
