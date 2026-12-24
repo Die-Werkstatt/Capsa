@@ -12,7 +12,7 @@ No renderer is involved: no Karma, no Blender, no Houdini licence. numpy works o
 
 ## The steps
 
-1. **Find the maps.** `maps_of` reads the map word in each file name (`map_word` in `assets.py`, see [assets.md](assets.md)) and gives it a role: colour, normal, roughness, gloss, metalness or ambient occlusion. Displacement, bump, mask and the others are not used. `NormalDX`, and Poly Haven's `nor_dx`, are DirectX normals. The first file of each role wins.
+1. **Find the maps.** `maps_of` reads the map word in each file name (`map_word` in `assets.py`, see [assets.md](assets.md)) and gives it a role: colour, normal, roughness, gloss, metalness or ambient occlusion. Displacement, bump, mask and the others are not used. `NormalDX`, and Poly Haven's `nor_dx`, are DirectX normals, and so is Unreal's `T_Brick_N`: Unreal reads DirectX normals. Unreal's packed `ORM` map (occlusion, roughness and metalness in one picture) is not read yet. The first file of each role wins.
 2. **Look in the cache.** The sphere's file name is a hash of the maps' paths, sizes and dates, like a thumbnail's. If it exists, return it.
 3. **Read the maps.** Each map is shrunk to 1024 by 1024 pixels as it is read. The maps are read side by side, in threads: decoding a 4k PNG is almost all of the time, and OpenImageIO does it outside Python's lock.
 4. **Shade.** For each of the 512 by 512 pixels: does it hit the ball, which way does the surface face there, and how much light comes back. Below.

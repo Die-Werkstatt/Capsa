@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import OpenImageIO as oiio
 
-from capsa.assets import COLOR_WORDS, map_word
+from capsa.assets import COLOR_WORDS, SHORT_COLOR_WORDS, map_word
 from capsa.scanner import FileRecord
 from capsa.thumbnails import LINEAR_SUFFIXES, save_jpeg, source_suffix
 
@@ -25,20 +25,25 @@ REPEATS = 2  # times the maps wrap around the sphere, so a 4k texture keeps its 
 VERSION = 1
 BACKGROUND = 0.0784  # the tile colour, #141416, so the square disappears into the tile
 
-# Map words (assets.MAP_WORDS) grouped by what the sphere uses them for.
-ROLES = {word: "color" for word in COLOR_WORDS} | {
+# Map words (assets.MAP_WORDS, SHORT_WORDS) grouped by what the sphere uses them for.
+ROLES = {word: "color" for word in COLOR_WORDS | SHORT_COLOR_WORDS} | {
     "normal": "normal",
     "normalgl": "normal",
     "nor": "normal",
+    "nrm": "normal",
     "normaldx": "normal_dx",
+    "n": "normal_dx",  # Unreal's T_Brick_N: Unreal reads DirectX normals
     "roughness": "roughness",
     "rough": "roughness",
+    "r": "roughness",
     "gloss": "gloss",
     "glossy": "gloss",
     "glossiness": "gloss",
     "metalness": "metalness",
     "metallic": "metalness",
+    "m": "metalness",
     "ambientocclusion": "ao",
+    "occlusion": "ao",
     "ao": "ao",
 }
 

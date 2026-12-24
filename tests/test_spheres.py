@@ -52,6 +52,18 @@ def test_poly_haven_nor_dx_is_a_directx_normal(tmp_path: Path):
     assert list(maps_of(scan(tmp_path).files)) == ["normal_dx"]
 
 
+def test_unreal_letters_get_their_role(tmp_path: Path):
+    for letter in ("D", "N", "R", "M", "H"):
+        (tmp_path / f"T_Brick_{letter}.png").touch()
+    maps = maps_of(scan(tmp_path).files)
+    assert {role: path.stem[-1] for role, path in maps.items()} == {
+        "color": "D",
+        "normal_dx": "N",
+        "roughness": "R",
+        "metalness": "M",
+    }
+
+
 def test_sphere_shows_the_colour_on_the_tile_colour(tmp_path: Path, cache: Path):
     write_map(tmp_path / "Red_Color.png", 3, (0.8, 0.1, 0.1))
     write_map(tmp_path / "Red_Roughness.png", 1, 0.6)
