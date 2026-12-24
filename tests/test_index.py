@@ -75,13 +75,13 @@ def test_asset_that_comes_back_is_no_longer_missing(index: Index, library: Path)
 
 
 def test_regrouped_asset_is_forgotten_not_missing(index: Index, library: Path):
-    # One map: a lone texture. A second map turns the folder into a material.
+    # A colour map alone is a texture. A second map turns the folder into a material.
     folder = library / "decals"
     folder.mkdir()
-    (folder / "decal_Roughness.png").write_bytes(b"r")
+    (folder / "decal_Color.png").write_bytes(b"c")
     index.update(library, found(library))
-    assert names(index, "decal") == ["decal_Roughness"]
-    (folder / "decal_Gloss.png").write_bytes(b"g")
+    assert names(index, "decal") == ["decal_Color"]
+    (folder / "decal_Roughness.png").write_bytes(b"r")
     changes = index.update(library, found(library))
     assert (changes.added, changes.missing, changes.regrouped) == (1, 0, 1)
     assert names(index, "decal") == ["decals"]
