@@ -234,12 +234,13 @@ def named(folder: Path) -> Path:
 
 
 def material(name: str, path: Path, records: list[FileRecord]) -> Asset:
-    images = [r for r in records if r.kind == Kind.TEXTURE and not is_companion(r)]
-    # A picture that is no map is the preview the download came with.
-    previews = [r for r in images if map_word(r) is None]
-    colors = [r for r in images if map_word(r) in COLOR_WORDS | SHORT_COLOR_WORDS]
+    # The cover shows while Capsa draws the material's sphere (spheres.py), and
+    # instead of it when no map can be read. A preview picture the download came
+    # with is not used: every material is drawn the same way, from its maps.
+    maps = [r for r in records if map_word(r)]
+    colors = [r for r in maps if map_word(r) in COLOR_WORDS | SHORT_COLOR_WORDS]
     # A set without colour, like stains as gloss and roughness, shows a map.
-    candidates = previews or colors or images
+    candidates = colors or maps
     cover = candidates[0].path if candidates else None
     return Asset(name, Kind.MATERIAL, path, cover, tuple(records))
 

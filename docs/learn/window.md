@@ -51,7 +51,7 @@ That line runs `Api.search("metal")` in Python and waits for the answer: a list 
 
 These calls do not go over the network. pywebview does start a small web server on `127.0.0.1` to hand WebView2 the page files; Capsa has no server of its own. The page cannot reach anything `Api` does not offer.
 
-`Api` has twenty-two methods: `search`, `thumbnail`, `show_in_explorer`, `set_favourite`, `add_tag`, `remove_tag`, `collections`, `create_collection`, `delete_collection`, `add_to_collection`, `remove_from_collection`, `folders`, `add_folder`, `rescan`, `minimize`, `toggle_maximize`, `view`, `save_view`, `native_frame`, `begin_drag`, `resize` and `close`.
+`Api` has twenty-three methods: `search`, `thumbnail`, `sphere`, `show_in_explorer`, `set_favourite`, `add_tag`, `remove_tag`, `collections`, `create_collection`, `delete_collection`, `add_to_collection`, `remove_from_collection`, `folders`, `add_folder`, `rescan`, `minimize`, `toggle_maximize`, `view`, `save_view`, `native_frame`, `begin_drag`, `resize` and `close`.
 
 pywebview runs every call in a thread of its own. A scan can take a while, and the window stays usable meanwhile: the page only waits for the answer of `rescan` to hide the scan line and fetch the assets again. Thumbnails that are still loading, including those of the first grid, wait until the scan ends: both make thumbnails, and two threads writing the same file at once would clash. A lock (`threading.Lock`) lets one in at a time.
 
@@ -79,7 +79,7 @@ Show in Explorer asks Python, because a page cannot start programs. On Windows `
 
 ## Thumbnails
 
-The page draws the tiles first, then asks for one thumbnail after the other with `window.pywebview.api.thumbnail(cover)`. Python makes the thumbnail if the cache does not have it yet, and sends it back as a **data URL**: the JPEG written out as text. The grid appears at once and fills in.
+The page draws the tiles first, then asks for one thumbnail after the other with `window.pywebview.api.thumbnail(cover)`. Python makes the thumbnail if the cache does not have it yet, and sends it back as a **data URL**: the JPEG written out as text. The grid appears at once and fills in. Materials then get their sphere the same way, one after the other, with `sphere(path)` ([spheres.md](spheres.md)); until it arrives the tile shows the colour map on a disc with a pulsing dot.
 
 ## Fonts
 

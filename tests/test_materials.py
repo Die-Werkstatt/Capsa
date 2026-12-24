@@ -54,7 +54,7 @@ def test_set_preview_joins_by_name_in_shared_folder(make):
     )
     metal = next(asset for asset in found if asset.name == "Metal053B_4K-PNG")
     # The preview's name leaves out "4K-PNG" and still belongs to the set.
-    assert metal.cover.name == "Metal053B.png"
+    assert "Metal053B.png" in {record.path.name for record in metal.files}
     assert len(found) == 2
 
 

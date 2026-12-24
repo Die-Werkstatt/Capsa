@@ -118,7 +118,7 @@ def test_search_returns_the_whole_asset(index: Index, library: Path):
     folder = library / "materials" / "metal_053B"
     assert metal.path == folder
     assert metal.kind == Kind.MATERIAL
-    assert metal.cover == folder / "Metal053B.png"
+    assert metal.cover == folder / "Metal053B_Color.png"
     assert metal.size_bytes == len(b"preview") + 5 + 3
     assert metal.modified_time == max(file.stat().st_mtime for file in folder.iterdir())
     assert not metal.missing
@@ -338,3 +338,4 @@ def test_new_kind_with_the_same_files_is_saved(index: Index, library: Path):
     relabelled = [replace(a, kind=Kind.TEXTURE) if a is sky else a for a in assets]
     assert index.update(library, relabelled) == Changes(added=0, changed=1, missing=0, regrouped=0)
     assert {a.name: a.kind for a in index.search("")}[sky.name] == Kind.TEXTURE
+
