@@ -23,6 +23,7 @@ const SORTS = {
   recent: (a, b) => b.added - a.added || b.modified - a.modified,
   name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }),
   size: (a, b) => b.size - a.size,
+  smallest: (a, b) => a.size - b.size,
 };
 
 const nav = document.getElementById("nav");

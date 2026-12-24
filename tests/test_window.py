@@ -287,8 +287,8 @@ def test_native_frame_only_on_windows(monkeypatch):
 
 def test_view_round_trip(tmp_path):
     api = api_for(tmp_path)
-    api.save_view({"sort": "name", "tile": 220, "list": True})
-    assert api.view() == {"sort": "name", "tile": 220, "list": True}
+    api.save_view({"sort": "smallest", "tile": 220, "list": True})
+    assert api.view() == {"sort": "smallest", "tile": 220, "list": True}
     assert not (tmp_path / "data" / "view.tmp").exists()
 
 

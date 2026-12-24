@@ -28,7 +28,7 @@ MIN_SIZE = (720, 480)  # in logical pixels, as the page measures them
 # The view the window remembers. The sort names and the tile range are the ones
 # in index.html and app.js.
 VIEW_NAME = "view.json"
-SORTS = ("recent", "name", "size")
+SORTS = ("recent", "name", "size", "smallest")
 TILE_SIZES = range(100, 261)
 DEFAULT_VIEW = {"sort": "recent", "tile": 160, "list": False}
 

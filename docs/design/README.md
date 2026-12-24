@@ -21,7 +21,7 @@ No status text in the title bar. A scan shows a thin progress line while it runs
 The home view. Three columns:
 
 - **Sidebar:** Library (All, Favourites, Models, Textures, HDRIs, Caches), Collections (manual, plus "Added this week" as an automatic one), Needs Attention (Missing files, Units not set, Duplicates). Counts on the right.
-- **Grid:** a heading with the count, Filter, a thumbnail size slider, one button that switches grid and list, and sort (Recent, Name, Size).
+- **Grid:** a heading with the count, Filter, a thumbnail size slider, one button that switches grid and list, and sort (Recent, Name, Size largest or smallest first).
 - **Details:** preview, name, type, a short key/value list, dimensions, variants, texture set, tags, then Copy path and Show in Explorer.
 
 ### Search
